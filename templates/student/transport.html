@@ -1,0 +1,67 @@
+{% extends "student/layout.html" %}
+{% block title %}My Transport | {{ brand.identity }}{% endblock %}
+{% block page_title %}My Transport{% endblock %}
+
+{% block student_content %}
+{% if assignment %}
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="re-card p-4 h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="mb-0"><i class="fa-solid fa-bus text-re-red me-2"></i>Assigned Vehicle &amp; Driver</h5>
+          <span class="badge badge-status-{{ assignment.status|lower }}">{{ assignment.status }}</span>
+        </div>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><th class="text-muted">Assigned Vehicle Number</th><td><strong>{{ assignment.vehicle.registration_number }}</strong></td></tr>
+            <tr><th class="text-muted">Vehicle Type</th><td>{{ assignment.vehicle.vehicle_type }}</td></tr>
+            <tr><th class="text-muted">Driver Name</th><td>{{ assignment.vehicle.effective_driver_name }}</td></tr>
+            <tr><th class="text-muted">Driver Contact</th><td><a href="tel:{{ assignment.vehicle.effective_driver_contact }}" class="text-re-red fw-semibold text-decoration-none">{{ assignment.vehicle.effective_driver_contact }}</a></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="re-card p-4 h-100">
+        <h5 class="mb-3"><i class="fa-solid fa-route text-re-red me-2"></i>Route &amp; Schedule Details</h5>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><th class="text-muted">Route Name</th><td><strong>{{ assignment.route.route_name }}</strong> ({{ assignment.route.route_code }})</td></tr>
+            <tr><th class="text-muted">Pickup Location</th><td>{{ assignment.pickup_location }}</td></tr>
+            <tr><th class="text-muted">Drop-off Location</th><td>{{ assignment.dropoff_location }}</td></tr>
+            <tr><th class="text-muted">Departure Time</th><td>{{ assignment.route.departure_time }}</td></tr>
+            <tr><th class="text-muted">Arrival Time</th><td>{{ assignment.route.arrival_time }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="re-card p-4">
+        <h5 class="mb-3">Stops Along {{ assignment.route.route_name }}</h5>
+        {% if assignment.route.stops %}
+          <div class="d-flex flex-wrap gap-2">
+            {% for stop in assignment.route.stops %}
+              <div class="border rounded-3 px-3 py-2 bg-re-gray small">
+                <span class="badge bg-re-black me-1">{{ stop.stop_order }}</span>
+                <strong>{{ stop.stop_name }}</strong>
+                <span class="text-muted">({{ stop.stop_type }}{% if stop.pickup_time %} &bull; {{ stop.pickup_time }}{% endif %})</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="small text-muted mb-0">No individual intermediate stops listed; coordinate directly with your driver.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% else %}
+  <div class="re-card p-5 text-center">
+    <i class="fa-solid fa-bus-simple fs-1 text-re-red mb-3"></i>
+    <h4>Transport Assignment Pending</h4>
+    <p class="text-muted mb-3">Your account is approved, and administration will assign your route and vehicle shortly. Preferred Pickup: <strong>{{ student.pickup_location }}</strong>.</p>
+    <a href="{{ url_for('student.complaints') }}" class="btn btn-re-outline btn-sm">Message Administration</a>
+  </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "public/layout.html" %}
+{% block title %}Student Registration | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="re-card p-4 p-md-5">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
+            <div class="d-flex align-items-center gap-3">
+              <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo" style="height: 68px;">
+              <div>
+                <h2 class="mb-0">Student Registration</h2>
+                <p class="text-muted small mb-0">{{ brand.identity }} &mdash; Submit your pick &amp; drop application</p>
+              </div>
+            </div>
+            <span class="badge bg-light text-dark border"><i class="fa-solid fa-lock text-re-red me-1"></i> CNIC &amp; Data Protected</span>
+          </div>
+
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.full_name.label(class="form-label fw-semibold") }}
+                {{ form.full_name(class="form-control", placeholder="Student Full Name") }}
+                {% for err in form.full_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.father_name.label(class="form-label fw-semibold") }}
+                {{ form.father_name(class="form-control", placeholder="Father's Full Name") }}
+                {% for err in form.father_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.cnic.label(class="form-label fw-semibold") }}
+                {{ form.cnic(class="form-control", placeholder="XXXXX-XXXXXXX-X") }}
+                <div class="form-text">13 digits; stored securely and never shown publicly.</div>
+                {% for err in form.cnic.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.contact_number.label(class="form-label fw-semibold") }}
+                {{ form.contact_number(class="form-control", placeholder="03XXXXXXXXX") }}
+                {% for err in form.contact_number.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.email.label(class="form-label fw-semibold") }}
+                {{ form.email(class="form-control", placeholder="student@example.com") }}
+                {% for err in form.email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.institution_type.label(class="form-label fw-semibold") }}
+                {{ form.institution_type(class="form-select") }}
+                {% for err in form.institution_type.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.institution_name.label(class="form-label fw-semibold") }}
+                {{ form.institution_name(class="form-control", placeholder="University / College / School Name") }}
+                {% for err in form.institution_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-3">
+                {{ form.department.label(class="form-label fw-semibold") }}
+                {{ form.department(class="form-control", placeholder="e.g. Computer Science") }}
+                {% for err in form.department.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-3">
+                {{ form.semester_class.label(class="form-label fw-semibold") }}
+                {{ form.semester_class(class="form-control", placeholder="e.g. 4th Sem / 10th") }}
+                {% for err in form.semester_class.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12">
+                {{ form.home_address.label(class="form-label fw-semibold") }}
+                {{ form.home_address(class="form-control", rows=2, placeholder="Complete Residential Address") }}
+                {% for err in form.home_address.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-4">
+                {{ form.pickup_location.label(class="form-label fw-semibold") }}
+                {{ form.pickup_location(class="form-control", list="pickupStopsList", placeholder="Nearest Pickup Stop") }}
+                <datalist id="pickupStopsList">
+                  {% for stop in pickup_suggestions %}
+                    <option value="{{ stop }}">
+                  {% endfor %}
+                </datalist>
+                {% for err in form.pickup_location.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                {{ form.destination.label(class="form-label fw-semibold") }}
+                {{ form.destination(class="form-control", placeholder="Campus / School Destination") }}
+                {% for err in form.destination.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-4">
+                {{ form.preferred_plan.label(class="form-label fw-semibold") }}
+                {{ form.preferred_plan(class="form-select") }}
+                {% for err in form.preferred_plan.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-md-6">
+                {{ form.password.label(class="form-label fw-semibold") }}
+                {{ form.password(class="form-control", placeholder="Minimum 8 characters") }}
+                {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.confirm_password.label(class="form-label fw-semibold") }}
+                {{ form.confirm_password(class="form-control", placeholder="Re-enter password") }}
+                {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+
+              <div class="col-12 pt-3">
+                {{ form.submit(class="btn btn-re-primary btn-lg w-100") }}
+              </div>
+            </div>
+          </form>
+
+          <div class="text-center mt-4 small text-muted">
+            Already registered and approved? <a href="{{ url_for('auth.student_login') }}" class="text-re-red fw-semibold">Sign in to Student Portal</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

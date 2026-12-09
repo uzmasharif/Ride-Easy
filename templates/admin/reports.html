@@ -1,0 +1,43 @@
+{% extends "admin/layout.html" %}
+{% block title %}Reports &amp; Exports | Admin Portal{% endblock %}
+{% block page_title %}Admin Reports &amp; Exports (PDF / CSV){% endblock %}
+
+{% block admin_content %}
+<div class="alert alert-light border shadow-sm mb-4 small">
+  <i class="fa-solid fa-shield-halved text-re-red me-1"></i>
+  <strong>Admin-Only Reporting:</strong> All reports pull live data directly from PostgreSQL and exclude sensitive unmasked CNIC numbers.
+</div>
+
+<div class="row g-4">
+  {% set report_cards = [
+    ('student_registrations', 'Student Registration Report', 'All registered applications with status, institution, and plan.', 'fa-users'),
+    ('approved_students', 'Approved Students Report', 'All approved & active students with route and vehicle assignment.', 'fa-user-check'),
+    ('route_students', 'Route-wise Student Report', 'Students grouped by active route, vehicle, pickup, and drop-off.', 'fa-route'),
+    ('vehicles', 'Vehicle Report', 'Fleet inventory, capacity, assigned seats, available seats, and maintenance.', 'fa-bus'),
+    ('paid_students', 'Paid Students Report', 'All verified fee payments with receipt numbers and dates.', 'fa-circle-check'),
+    ('unpaid_students', 'Unpaid Students Report', 'Students with remaining unpaid or partially paid balances.', 'fa-circle-exclamation'),
+    ('monthly_collection', 'Monthly Collection Report', 'Month-by-month verified cash & bank transfer collection totals.', 'fa-chart-column'),
+    ('outstanding_fees', 'Outstanding Fees Report', 'Complete remaining balances across all active fee records.', 'fa-file-invoice-dollar'),
+    ('overdue_fees', 'Overdue Fees Report', 'Balances past their payment due date with student contacts.', 'fa-clock')
+  ] %}
+  {% for key, title, desc, icon in report_cards %}
+  <div class="col-md-6 col-xl-4">
+    <div class="re-card p-4 h-100 d-flex flex-column justify-content-between">
+      <div>
+        <div class="re-icon-box mb-3"><i class="fa-solid {{ icon }}"></i></div>
+        <h5>{{ title }}</h5>
+        <p class="small text-muted">{{ desc }}</p>
+      </div>
+      <div class="d-flex gap-2 pt-2">
+        <a href="{{ url_for('admin.export_report', report_type=key, fmt='pdf') }}" class="btn btn-sm btn-re-primary flex-grow-1">
+          <i class="fa-solid fa-file-pdf me-1"></i> Export PDF
+        </a>
+        <a href="{{ url_for('admin.export_report', report_type=key, fmt='csv') }}" class="btn btn-sm btn-outline-dark flex-grow-1">
+          <i class="fa-solid fa-file-csv me-1"></i> Export CSV
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

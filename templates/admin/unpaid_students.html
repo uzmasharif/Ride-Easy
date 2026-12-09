@@ -1,0 +1,78 @@
+{% extends "admin/layout.html" %}
+{% block title %}Students Who Have Not Paid | Admin Portal{% endblock %}
+{% block page_title %}Students Who Have Not Paid{% endblock %}
+
+{% block admin_content %}
+<div class="re-card p-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Search Student</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Student Name, Reg ID, Institution...">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Route</label>
+      <select name="route_id" class="form-select form-select-sm">
+        <option value="">All Routes</option>
+        {% for r in routes %}
+          <option value="{{ r.id }}" {% if filters.route_id == r.id %}selected{% endif %}>{{ r.route_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">Scope</label>
+      <select name="include_partial" class="form-select form-select-sm">
+        <option value="1" {% if filters.include_partial %}selected{% endif %}>All With Remaining Balance (Unpaid + Partial)</option>
+        <option value="0" {% if not filters.include_partial %}selected{% endif %}>Zero Paid Only</option>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-re-primary flex-grow-1">Filter</button>
+    </div>
+  </form>
+</div>
+
+<div class="re-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0">Outstanding Fee Balances</h5>
+    <a href="{{ url_for('admin.export_report', report_type='unpaid_students', fmt='csv') }}" class="btn btn-sm btn-outline-dark">Export CSV</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Registration ID</th>
+          <th>Institution</th>
+          <th>Assigned Route</th>
+          <th>Total Fee</th>
+          <th>Paid Amount</th>
+          <th>Remaining Amount</th>
+          <th>Due Date</th>
+          <th>Payment Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in records %}
+        <tr>
+          <td class="fw-semibold">{{ f.student.full_name }}</td>
+          <td><strong>{{ f.student.registration_id }}</strong></td>
+          <td class="small">{{ f.student.institution_name }}</td>
+          <td class="small">{{ f.route.route_name if f.route else (f.student.transport_assignment.route.route_name if f.student.transport_assignment else "N/A") }}</td>
+          <td>PKR {{ "{:,.2f}".format(f.total_fee) }}</td>
+          <td class="text-success">PKR {{ "{:,.2f}".format(f.paid_amount) }}</td>
+          <td class="text-re-red fw-bold">PKR {{ "{:,.2f}".format(f.remaining_amount) }}</td>
+          <td class="small">{{ f.due_date.isoformat() }}</td>
+          <td><span class="badge {% if f.status == 'Partially Paid' %}badge-status-partially{% else %}badge-status-overdue{% endif %}">{{ f.status }}</span></td>
+          <td>
+            <a href="{{ url_for('admin.fees', q=f.student.registration_id) }}" class="btn btn-sm btn-re-primary">Collect</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No unpaid or outstanding fee balances found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

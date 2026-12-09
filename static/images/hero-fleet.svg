@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="Ride Easy Student Transport Fleet">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F5F5"/>
+      <stop offset="100%" stop-color="#ECEFF4"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#222222"/>
+      <stop offset="100%" stop-color="#111111"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" rx="24" fill="url(#sky)"/>
+  <!-- City / Campus skyline silhouette -->
+  <rect x="60" y="130" width="90" height="210" rx="6" fill="#E2E8F0"/>
+  <rect x="170" y="95" width="120" height="245" rx="6" fill="#CBD5E1"/>
+  <rect x="310" y="150" width="110" height="190" rx="6" fill="#E2E8F0"/>
+  <rect x="440" y="110" width="130" height="230" rx="6" fill="#CBD5E1"/>
+  <rect x="595" y="140" width="140" height="200" rx="6" fill="#E2E8F0"/>
+  <!-- Campus Roof Accent -->
+  <polygon points="165,95 230,55 295,95" fill="#D71920" opacity="0.85"/>
+  <!-- Road -->
+  <rect x="0" y="340" width="800" height="160" fill="url(#road)"/>
+  <rect x="40" y="415" width="90" height="10" rx="5" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="180" y="415" width="90" height="10" rx="5" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="320" y="415" width="90" height="10" rx="5" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="460" y="415" width="90" height="10" rx="5" fill="#FFFFFF" opacity="0.65"/>
+  <rect x="600" y="415" width="90" height="10" rx="5" fill="#FFFFFF" opacity="0.65"/>
+  <!-- Coaster Bus Body -->
+  <g transform="translate(115, 165)">
+    <rect x="10" y="30" width="530" height="150" rx="24" fill="#FFFFFF" stroke="#111111" stroke-width="4"/>
+    <path d="M10 135 H540 V156 C540 169 529 180 516 180 H34 C21 180 10 169 10 156 Z" fill="#D71920"/>
+    <rect x="10" y="122" width="530" height="14" fill="#111111"/>
+    <!-- Windows -->
+    <rect x="42" y="52" width="76" height="54" rx="8" fill="#1E293B"/>
+    <rect x="130" y="52" width="76" height="54" rx="8" fill="#1E293B"/>
+    <rect x="218" y="52" width="76" height="54" rx="8" fill="#1E293B"/>
+    <rect x="306" y="52" width="76" height="54" rx="8" fill="#1E293B"/>
+    <path d="M396 52 H495 C512 52 524 64 527 80 L530 106 H396 Z" fill="#0F172A"/>
+    <!-- Headlight & Tail -->
+    <rect x="522" y="142" width="18" height="18" rx="4" fill="#FDE047"/>
+    <rect x="10" y="142" width="14" height="20" rx="3" fill="#991B1B"/>
+    <!-- Wheels -->
+    <circle cx="135" cy="182" r="36" fill="#111111"/>
+    <circle cx="135" cy="182" r="17" fill="#E5E7EB"/>
+    <circle cx="430" cy="182" r="36" fill="#111111"/>
+    <circle cx="430" cy="182" r="17" fill="#E5E7EB"/>
+    <!-- Subtle brand stripe badge -->
+    <rect x="42" y="144" width="150" height="16" rx="4" fill="#FFFFFF" opacity="0.92"/>
+  </g>
+</svg>

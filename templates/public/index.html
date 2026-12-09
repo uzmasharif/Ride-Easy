@@ -1,0 +1,341 @@
+{% extends "public/layout.html" %}
+{% block title %}{{ brand.identity }} | {{ brand.tagline }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="re-hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="re-hero-badge">
+          <i class="fa-solid fa-bus"></i> Trusted Student Pick &amp; Drop Service
+        </div>
+        <h1 class="re-hero-title mb-3">
+          Ride Easy – <span class="text-re-red">Your Journey,</span> Our Responsibility.
+        </h1>
+        <p class="lead text-muted mb-4">
+          Safe, Reliable and Comfortable Pick &amp; Drop Services for Students across Universities, Colleges, and Schools.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mb-4">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-re-primary btn-lg px-4">
+            <i class="fa-solid fa-user-plus me-2"></i>Register Now
+          </a>
+          <a href="{{ url_for('public.services') }}" class="btn btn-re-outline btn-lg px-4">
+            Explore Our Services
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 pt-2 border-top">
+          <div>
+            <div class="fs-4 fw-bold text-dark">{{ routes_count }}</div>
+            <div class="small text-muted">Active Routes</div>
+          </div>
+          <div>
+            <div class="fs-4 fw-bold text-dark">{{ vehicles_count }}</div>
+            <div class="small text-muted">Active Fleet Vehicles</div>
+          </div>
+          <div>
+            <div class="fs-4 fw-bold text-re-red">
+              <a href="tel:{{ brand.emergency }}" class="text-re-red text-decoration-none">{{ brand.emergency }}</a>
+            </div>
+            <div class="small text-muted">Emergency Helpline</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="re-card p-3 bg-white">
+          <img src="{{ url_for('static', filename='images/hero-fleet.svg') }}" alt="Ride Easy Modern Student Transport Fleet" class="img-fluid rounded-3 w-100">
+          <div class="d-flex align-items-center justify-content-between pt-3 px-2">
+            <div class="d-flex align-items-center gap-2">
+              <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo" style="height:40px;">
+              <div>
+                <div class="fw-bold small">{{ brand.identity }}</div>
+                <div class="text-muted" style="font-size: 0.78rem;">Managed under CEO {{ brand.ceo }}</div>
+              </div>
+            </div>
+            <a href="{{ url_for('public.routes_page') }}" class="btn btn-sm btn-outline-dark">View Routes <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why Choose Ride Easy -->
+<section class="py-5">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="text-re-red fw-bold text-uppercase small">Why Choose Ride Easy?</span>
+      <h2 class="mt-2">Built Around Student Safety &amp; Punctuality</h2>
+      <p class="text-muted mx-auto" style="max-width: 640px;">
+        We combine disciplined operations, verified drivers, and digital student management so parents and students travel with complete peace of mind.
+      </p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="re-card re-card-hover p-4 h-100">
+          <div class="re-icon-box mb-3"><i class="fa-solid fa-shield-halved"></i></div>
+          <h5>Verified Safety</h5>
+          <p class="text-muted small mb-0">Licensed, verified drivers, disciplined pickup checkpoints, and direct emergency support.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="re-card re-card-hover p-4 h-100">
+          <div class="re-icon-box mb-3"><i class="fa-solid fa-clock"></i></div>
+          <h5>On-Time Schedules</h5>
+          <p class="text-muted small mb-0">Structured departure and arrival timings so students never miss morning lectures or exams.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="re-card re-card-hover p-4 h-100">
+          <div class="re-icon-box mb-3"><i class="fa-solid fa-chair"></i></div>
+          <h5>Guaranteed Seating</h5>
+          <p class="text-muted small mb-0">Strict capacity-controlled assignments ensure every registered student gets a comfortable seat.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="re-card re-card-hover p-4 h-100">
+          <div class="re-icon-box mb-3"><i class="fa-solid fa-laptop-file"></i></div>
+          <h5>Digital Portal</h5>
+          <p class="text-muted small mb-0">Track route details, fee balances, verified receipts, and schedule updates in one portal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Our Transportation Services -->
+<section class="py-5 bg-re-gray">
+  <div class="container py-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-3">
+      <div>
+        <span class="text-re-red fw-bold text-uppercase small">Our Transportation Services</span>
+        <h2 class="mt-1 mb-0">Dedicated Pick &amp; Drop for Every Academic Level</h2>
+      </div>
+      <a href="{{ url_for('public.services') }}" class="btn btn-re-outline btn-sm">See All Services</a>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/university-shuttle.svg') }}" class="w-100" alt="University Students Transport">
+          <div class="p-4">
+            <span class="badge bg-re-red mb-2">Universities</span>
+            <h5>University Students</h5>
+            <p class="text-muted small">Express coaster &amp; bus routes connecting residential hubs directly to major university gates.</p>
+            <a href="{{ url_for('auth.register') }}" class="text-re-red fw-semibold small text-decoration-none">Apply for University Route <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/college-van.svg') }}" class="w-100" alt="College Students Transport">
+          <div class="p-4">
+            <span class="badge bg-re-black mb-2">Colleges</span>
+            <h5>College Students</h5>
+            <p class="text-muted small">Punctual morning and afternoon pick &amp; drop vans aligned with intermediate and degree college timings.</p>
+            <a href="{{ url_for('auth.register') }}" class="text-re-red fw-semibold small text-decoration-none">Apply for College Route <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/school-bus.svg') }}" class="w-100" alt="School Students Transport">
+          <div class="p-4">
+            <span class="badge bg-re-red mb-2">Schools</span>
+            <h5>School Students</h5>
+            <p class="text-muted small">Carefully supervised school pick &amp; drop with trusted drivers and attentive student care.</p>
+            <a href="{{ url_for('auth.register') }}" class="text-re-red fw-semibold small text-decoration-none">Apply for School Route <i class="fa-solid fa-arrow-right ms-1"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-5">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="text-re-red fw-bold text-uppercase small">Simple Onboarding</span>
+      <h2 class="mt-2">How It Works</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-3">
+        <div class="re-card p-4 h-100 text-center">
+          <div class="rounded-circle bg-re-red text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:44px;height:44px;">1</div>
+          <h6>Submit Registration</h6>
+          <p class="small text-muted mb-0">Fill out the student registration form with your institution, pickup point, and preferred plan.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="re-card p-4 h-100 text-center">
+          <div class="rounded-circle bg-re-black text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:44px;height:44px;">2</div>
+          <h6>Admin Verification</h6>
+          <p class="small text-muted mb-0">Our management team reviews your application and activates your student portal access.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="re-card p-4 h-100 text-center">
+          <div class="rounded-circle bg-re-red text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:44px;height:44px;">3</div>
+          <h6>Route &amp; Vehicle Assigned</h6>
+          <p class="small text-muted mb-0">Receive your assigned bus/van, driver details, pickup time, and monthly or semester fee plan.</p>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="re-card p-4 h-100 text-center">
+          <div class="rounded-circle bg-re-black text-white fw-bold d-inline-flex align-items-center justify-content-center mb-3" style="width:44px;height:44px;">4</div>
+          <h6>Travel Safely Every Day</h6>
+          <p class="small text-muted mb-0">Enjoy reliable daily pick &amp; drop, digital payment receipts, and instant announcements.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Available Transport Facilities & Features -->
+<section class="py-5 bg-re-gray">
+  <div class="container py-3">
+    <div class="row g-5 align-items-center">
+      <div class="col-lg-6">
+        <span class="text-re-red fw-bold text-uppercase small">Available Transport Facilities</span>
+        <h2 class="mt-2 mb-3">Modern Fleet &amp; Organized Operations</h2>
+        <p class="text-muted mb-4">Whether commuting to university, college, or school, Ride Easy maintains clean, inspected vehicles matched to route demand.</p>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="re-card p-3 h-100">
+              <i class="fa-solid fa-van-shuttle text-re-red fs-4 mb-2"></i>
+              <h6 class="mb-1">Passenger Vans</h6>
+              <p class="small text-muted mb-0">Comfortable 14-seater vans for neighborhood pick &amp; drop routes.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="re-card p-3 h-100">
+              <i class="fa-solid fa-bus text-re-red fs-4 mb-2"></i>
+              <h6 class="mb-1">Coasters &amp; Buses</h6>
+              <p class="small text-muted mb-0">Spacious coasters and buses for high-capacity university corridors.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="re-card p-3 h-100">
+              <i class="fa-solid fa-wrench text-re-red fs-4 mb-2"></i>
+              <h6 class="mb-1">Scheduled Maintenance</h6>
+              <p class="small text-muted mb-0">Routine vehicle inspections tracked inside our fleet system.</p>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="re-card p-3 h-100">
+              <i class="fa-solid fa-file-invoice-dollar text-re-red fs-4 mb-2"></i>
+              <h6 class="mb-1">Verified Receipts</h6>
+              <p class="small text-muted mb-0">Transparent Cash &amp; Bank Transfer tracking with PDF receipts.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="re-card p-4">
+          <h4 class="mb-3">Our Core Features</h4>
+          <ul class="list-unstyled d-grid gap-3 mb-0">
+            <li class="d-flex gap-3">
+              <i class="fa-solid fa-circle-check text-re-red mt-1"></i>
+              <div><strong>Flexible Monthly &amp; Semester Plans:</strong> Choose the billing cycle that matches your academic term.</div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="fa-solid fa-circle-check text-re-red mt-1"></i>
+              <div><strong>Dedicated Student Dashboard:</strong> View your assigned vehicle, driver contact, route stops, and fee status.</div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="fa-solid fa-circle-check text-re-red mt-1"></i>
+              <div><strong>Instant Route &amp; Schedule Alerts:</strong> Receive notifications directly inside your student portal.</div>
+            </li>
+            <li class="d-flex gap-3">
+              <i class="fa-solid fa-circle-check text-re-red mt-1"></i>
+              <div><strong>Direct Complaint Resolution:</strong> Submit feedback anytime and track administrative responses.</div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Routes Preview -->
+{% if featured_routes %}
+<section class="py-5">
+  <div class="container py-2">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+      <div>
+        <span class="text-re-red fw-bold text-uppercase small">Active Corridors</span>
+        <h2 class="mt-1 mb-0">Featured Transport Routes</h2>
+      </div>
+      <a href="{{ url_for('public.routes_page') }}" class="btn btn-re-outline btn-sm">View All Routes</a>
+    </div>
+    <div class="row g-4">
+      {% for route in featured_routes %}
+      <div class="col-md-4">
+        <div class="re-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge bg-re-black">{{ route.route_code }}</span>
+            <span class="small fw-semibold text-re-red">{{ route.departure_time }} - {{ route.arrival_time }}</span>
+          </div>
+          <h5>{{ route.route_name }}</h5>
+          <p class="small text-muted mb-2"><i class="fa-solid fa-location-dot text-re-red me-1"></i> {{ route.origin }} &rarr; {{ route.destination }}</p>
+          <div class="small text-muted">Monthly: <strong>PKR {{ "{:,.0f}".format(route.monthly_fee) }}</strong></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Testimonials -->
+<section class="py-5 bg-re-gray">
+  <div class="container py-2">
+    <div class="text-center mb-4">
+      <span class="text-re-red fw-bold text-uppercase small">Student &amp; Parent Trust</span>
+      <h2 class="mt-2">What Our Riders Say</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="re-card p-4 h-100">
+          <div class="text-re-red mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+          <p class="small text-muted">"Ride Easy makes my morning university commute stress-free. The coaster always arrives on time and the portal keeps all my fee receipts organized."</p>
+          <div class="fw-bold small">Ayesha K. &mdash; University Student</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="re-card p-4 h-100">
+          <div class="text-re-red mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+          <p class="small text-muted">"As a parent, knowing my son's driver, vehicle number, and pickup schedule gives me complete confidence every school day."</p>
+          <div class="fw-bold small">Imran S. &mdash; School Parent</div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="re-card p-4 h-100">
+          <div class="text-re-red mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+          <p class="small text-muted">"Clean vehicles, respectful drivers, and quick support whenever route timings change. Highly recommended for college students."</p>
+          <div class="fw-bold small">Hamza R. &mdash; College Student</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency Contact Section -->
+<section class="py-5">
+  <div class="container">
+    <div class="re-emergency-box d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+      <div>
+        <span class="badge bg-re-red mb-2">24/7 Priority Assistance</span>
+        <h2 class="mb-2">Need Emergency Transportation Assistance?</h2>
+        <p class="mb-1 text-light">For emergencies, contact Ride Easy directly at: <strong>{{ brand.emergency }}</strong></p>
+        <small class="text-secondary">Leadership: CEO &ndash; {{ brand.ceo }}</small>
+      </div>
+      <div>
+        <a href="tel:{{ brand.emergency }}" class="re-phone-pill">
+          <i class="fa-solid fa-phone-volume"></i> Call {{ brand.emergency }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

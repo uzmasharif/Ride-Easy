@@ -1,0 +1,80 @@
+{% extends "admin/layout.html" %}
+{% block title %}Complaints &amp; Inquiries | Admin Portal{% endblock %}
+{% block page_title %}Complaints &amp; Public Inquiries{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-comment-dots text-re-red me-2"></i>Student Complaints</h5>
+      <div class="d-grid gap-3">
+        {% for c in complaints %}
+        <div class="border rounded-3 p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <strong>{{ c.subject }}</strong>
+              <div class="small text-muted">{{ c.student.full_name }} ({{ c.student.registration_id }}) &bull; {{ c.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+            </div>
+            <span class="badge {% if c.status == 'Resolved' %}badge-status-resolved{% elif c.status == 'In Progress' %}badge-status-progress{% else %}badge-status-pending{% endif %}">
+              {{ c.status }}
+            </span>
+          </div>
+          <p class="small mb-3">{{ c.description }}</p>
+          <form method="post" class="row g-2 align-items-end bg-re-gray p-2 rounded">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="complaint_id" value="{{ c.id }}">
+            <div class="col-md-7">
+              <label class="form-label small fw-semibold mb-1">Admin Response</label>
+              <input type="text" name="admin_response" class="form-control form-control-sm" value="{{ c.admin_response or '' }}" placeholder="Write response to student...">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-semibold mb-1">Status</label>
+              <select name="status" class="form-select form-select-sm">
+                {% for st in ['Open', 'In Progress', 'Resolved'] %}
+                  <option value="{{ st }}" {% if c.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-sm btn-re-primary w-100">Update</button>
+            </div>
+          </form>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No student complaints submitted yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-envelope text-re-red me-2"></i>Public Contact Inquiries</h5>
+      <div class="d-grid gap-3">
+        {% for m in inquiries %}
+        <div class="border rounded-3 p-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <strong>{{ m.subject }}</strong>
+            {% if m.is_reviewed %}
+              <span class="badge badge-status-verified">Reviewed</span>
+            {% else %}
+              <span class="badge badge-status-pending">New</span>
+            {% endif %}
+          </div>
+          <div class="small text-muted mb-1">{{ m.sender_name }} &bull; {{ m.sender_phone }}{% if m.sender_email %} &bull; {{ m.sender_email }}{% endif %}</div>
+          <p class="small mb-2">{{ m.message }}</p>
+          {% if not m.is_reviewed %}
+            <form method="post" action="{{ url_for('admin.mark_inquiry_reviewed', msg_id=m.id) }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-dark">Mark Reviewed</button>
+            </form>
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No public inquiries yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

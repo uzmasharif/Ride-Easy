@@ -1,0 +1,66 @@
+{% extends "public/layout.html" %}
+{% block title %}About Us | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray border-bottom">
+  <div class="container">
+    <span class="text-re-red fw-bold text-uppercase small">About Ride Easy</span>
+    <h1 class="mt-2">Safe, Organized Student Transportation</h1>
+    <p class="lead text-muted mb-0" style="max-width: 720px;">
+      {{ brand.identity }} is dedicated to delivering punctual, comfortable, and accountable daily pick-and-drop services for university, college, and school students.
+    </p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 align-items-stretch">
+      <div class="col-lg-4">
+        <div class="re-card p-4 h-100 text-center d-flex flex-column justify-content-center align-items-center">
+          <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo mb-3" style="height: 110px;">
+          <h4 class="mb-1">{{ brand.identity }}</h4>
+          <p class="text-re-red fw-bold fs-5 mb-2">CEO &ndash; {{ brand.ceo }}</p>
+          <p class="small text-muted mb-3">{{ brand.tagline }}</p>
+          <a href="tel:{{ brand.emergency }}" class="btn btn-re-primary btn-sm">
+            <i class="fa-solid fa-phone me-1"></i> Emergency: {{ brand.emergency }}
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-8">
+        <div class="row g-4 h-100">
+          <div class="col-12">
+            <div class="re-card p-4">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="re-icon-box"><i class="fa-solid fa-bullseye"></i></div>
+                <h4 class="mb-0">Our Mission</h4>
+              </div>
+              <p class="text-muted mb-0">
+                To provide convenient, reliable, and organized transportation services for students.
+              </p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="re-card p-4">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <div class="re-icon-box"><i class="fa-solid fa-eye"></i></div>
+                <h4 class="mb-0">Our Vision</h4>
+              </div>
+              <p class="text-muted mb-0">
+                To make student transportation easier, safer, and more accessible.
+              </p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="re-card p-4 bg-re-gray">
+              <h5>Why Families &amp; Students Trust Us</h5>
+              <p class="small text-muted mb-0">
+                Under the leadership of <strong>CEO &ndash; {{ brand.ceo }}</strong>, Ride Easy enforces verified student onboarding, strict vehicle capacity limits, licensed drivers, and transparent digital fee records so every daily commute runs smoothly.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

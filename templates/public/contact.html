@@ -1,0 +1,80 @@
+{% extends "public/layout.html" %}
+{% block title %}Contact Us | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray border-bottom">
+  <div class="container">
+    <span class="text-re-red fw-bold text-uppercase small">Get in Touch</span>
+    <h1 class="mt-1">Contact {{ brand.identity }}</h1>
+    <p class="lead text-muted mb-0">Reach out for student transport inquiries, route questions, or emergency assistance.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-5">
+        <div class="re-card p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-4">
+            <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo" style="height: 64px;">
+            <div>
+              <h5 class="mb-0">{{ brand.identity }}</h5>
+              <small class="text-muted">{{ brand.tagline }}</small>
+            </div>
+          </div>
+          <div class="mb-4">
+            <div class="small text-uppercase text-muted fw-bold">Leadership</div>
+            <div class="fs-5 fw-bold">CEO: {{ brand.ceo }}</div>
+          </div>
+          <div class="re-emergency-box p-4">
+            <h5 class="text-white mb-2">Need Emergency Transportation Assistance?</h5>
+            <p class="small text-light mb-3">For emergencies, contact Ride Easy directly at:</p>
+            <a href="tel:{{ brand.emergency }}" class="re-phone-pill fs-5">
+              <i class="fa-solid fa-phone-volume"></i> {{ brand.emergency }}
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="re-card p-4">
+          <h4 class="mb-3">Send Us a Message</h4>
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="row g-3">
+              <div class="col-md-6">
+                {{ form.sender_name.label(class="form-label fw-semibold") }}
+                {{ form.sender_name(class="form-control", placeholder="Your full name") }}
+                {% for err in form.sender_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.sender_phone.label(class="form-label fw-semibold") }}
+                {{ form.sender_phone(class="form-control", placeholder="e.g. 03XXXXXXXXX") }}
+                {% for err in form.sender_phone.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.sender_email.label(class="form-label fw-semibold") }}
+                {{ form.sender_email(class="form-control", placeholder="Optional email address") }}
+                {% for err in form.sender_email.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                {{ form.subject.label(class="form-label fw-semibold") }}
+                {{ form.subject(class="form-control", placeholder="Route inquiry / Registration / Support") }}
+                {% for err in form.subject.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.message.label(class="form-label fw-semibold") }}
+                {{ form.message(class="form-control", rows=5, placeholder="Write your message here...") }}
+                {% for err in form.message.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+              </div>
+              <div class="col-12">
+                {{ form.submit(class="btn btn-re-primary px-4") }}
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

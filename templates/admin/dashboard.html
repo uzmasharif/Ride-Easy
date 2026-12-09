@@ -1,0 +1,185 @@
+{% extends "admin/layout.html" %}
+{% block title %}Admin Dashboard | {{ brand.identity }}{% endblock %}
+{% block page_title %}Executive Overview{% endblock %}
+
+{% block admin_content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Total Registered</div>
+      <div class="re-stat-value">{{ stats.total_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Approved</div>
+      <div class="re-stat-value text-success">{{ stats.approved_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card re-stat-accent">
+      <div class="re-stat-label">Pending Apps</div>
+      <div class="re-stat-value text-warning">{{ stats.pending_applications }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Rejected</div>
+      <div class="re-stat-value text-danger">{{ stats.rejected_applications }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Active Students</div>
+      <div class="re-stat-value">{{ stats.active_students }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-4 col-xl-2">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Vehicles / Routes</div>
+      <div class="re-stat-value">{{ stats.total_vehicles }} / {{ stats.available_routes }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="re-stat-card border-start border-4 border-success">
+      <div class="re-stat-label">Total Fee Collected (Verified)</div>
+      <div class="re-stat-value text-success">PKR {{ "{:,.2f}".format(stats.total_fee_collected) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="re-stat-card border-start border-4 border-warning">
+      <div class="re-stat-label">Total Pending / Outstanding Fees</div>
+      <div class="re-stat-value text-dark">PKR {{ "{:,.2f}".format(stats.total_pending_fees) }}</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="re-stat-card border-start border-4 border-danger">
+      <div class="re-stat-label">Total Overdue Fees</div>
+      <div class="re-stat-value text-re-red">PKR {{ "{:,.2f}".format(stats.total_overdue_fees) }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Monthly Fee Collection (PKR)</h6>
+      <canvas id="dashMonthlyChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Paid vs Unpaid Students</h6>
+      <canvas id="dashPaidPieChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Route-wise Collection</h6>
+      <canvas id="dashRouteChart" height="220"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="re-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Pending Student Applications</h5>
+        <a href="{{ url_for('admin.students', status='Pending') }}" class="btn btn-sm btn-outline-dark">View All</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Reg ID</th><th>Name</th><th>Institution</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for s in pending_students %}
+            <tr>
+              <td><strong>{{ s.registration_id }}</strong></td>
+              <td>{{ s.full_name }}</td>
+              <td class="small text-muted">{{ s.institution_name }}</td>
+              <td><a href="{{ url_for('admin.student_detail', student_id=s.id) }}" class="btn btn-sm btn-re-primary">Review</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No pending student applications.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="re-card p-4 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="mb-0">Pending Payment Verifications</h5>
+        <a href="{{ url_for('admin.payments', status='Pending') }}" class="btn btn-sm btn-outline-dark">Verify Queue</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Student</th><th>Amount</th><th>Method / Ref</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for p in pending_payments %}
+            <tr>
+              <td>{{ p.student.full_name }}</td>
+              <td class="fw-bold">PKR {{ "{:,.2f}".format(p.amount) }}</td>
+              <td class="small">{{ p.payment_method }} ({{ p.transaction_reference or '-' }})</td>
+              <td><a href="{{ url_for('admin.payments', status='Pending') }}" class="btn btn-sm btn-re-primary">Verify</a></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No pending bank transfer slips.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const chartsData = {{ charts|tojson }};
+  new Chart(document.getElementById("dashMonthlyChart"), {
+    type: "bar",
+    data: {
+      labels: chartsData.month_labels,
+      datasets: [{
+        label: "Collected (PKR)",
+        data: chartsData.monthly_values,
+        backgroundColor: "#D71920",
+        borderRadius: 6
+      }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+  });
+
+  new Chart(document.getElementById("dashPaidPieChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Paid", "Partially Paid", "Unpaid"],
+      datasets: [{
+        data: chartsData.paid_vs_unpaid,
+        backgroundColor: ["#16A34A", "#F59E0B", "#D71920"]
+      }]
+    },
+    options: { responsive: true }
+  });
+
+  new Chart(document.getElementById("dashRouteChart"), {
+    type: "bar",
+    data: {
+      labels: chartsData.route_labels,
+      datasets: [
+        { label: "Collected", data: chartsData.route_collected, backgroundColor: "#111111" },
+        { label: "Outstanding", data: chartsData.route_outstanding, backgroundColor: "#D71920" }
+      ]
+    },
+    options: { responsive: true }
+  });
+});
+</script>
+{% endblock %}

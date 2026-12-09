@@ -1,0 +1,49 @@
+{% extends "public/layout.html" %}
+{% block title %}Student Login | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="re-card p-4 p-md-5">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo re-logo-auth mb-3">
+            <h3 class="mb-1">Student Portal Login</h3>
+            <p class="text-muted small mb-0">{{ brand.identity }}</p>
+          </div>
+
+          {% if status_notice %}
+            <div class="alert alert-{{ status_notice.type }} border shadow-sm">
+              <div class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-1"></i> {{ status_notice.title }}</div>
+              <div class="small">{{ status_notice.message }}</div>
+            </div>
+          {% endif %}
+
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.identifier.label(class="form-label fw-semibold") }}
+              {{ form.identifier(class="form-control form-control-lg", placeholder="Email or Registration ID (e.g. RE-2026-0001)") }}
+              {% for err in form.identifier.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-4">
+              {{ form.password.label(class="form-label fw-semibold") }}
+              {{ form.password(class="form-control form-control-lg", placeholder="Enter your password") }}
+              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {{ form.submit(class="btn btn-re-primary btn-lg w-100") }}
+          </form>
+
+          <div class="text-center mt-4 small text-muted">
+            New student? <a href="{{ url_for('auth.register') }}" class="text-re-red fw-semibold">Register here</a>
+          </div>
+          <div class="text-center mt-2 small text-muted">
+            Emergency Support: <a href="tel:{{ brand.emergency }}" class="text-dark fw-semibold">{{ brand.emergency }}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "admin/layout.html" %}
+{% block title %}Student Management | {{ brand.identity }}{% endblock %}
+{% block page_title %}Students &amp; Application Approvals{% endblock %}
+
+{% block admin_content %}
+<div class="re-card p-4 mb-4">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Search Student</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name, Reg ID, Email, Institution...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for st in ['Pending', 'Approved', 'Rejected', 'Suspended'] %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Institution Type</label>
+      <select name="institution_type" class="form-select form-select-sm">
+        <option value="">All Types</option>
+        {% for t in ['University', 'College', 'School'] %}
+          <option value="{{ t }}" {% if filters.institution_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Assigned Route</label>
+      <select name="route_id" class="form-select form-select-sm">
+        <option value="">All Routes</option>
+        {% for r in routes %}
+          <option value="{{ r.id }}" {% if filters.route_id == r.id %}selected{% endif %}>{{ r.route_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-2">
+      <button type="submit" class="btn btn-sm btn-re-primary flex-grow-1">Filter</button>
+      <a href="{{ url_for('admin.students') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="re-card p-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Reg ID</th>
+          <th>Student Name</th>
+          <th>Institution</th>
+          <th>Pickup / Plan</th>
+          <th>Route / Vehicle</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td><strong>{{ s.registration_id }}</strong></td>
+          <td>
+            <div class="fw-semibold">{{ s.full_name }}</div>
+            <small class="text-muted">{{ s.contact_number }} &bull; CNIC: {{ s.cnic_masked }}</small>
+          </td>
+          <td>
+            <div>{{ s.institution_name }}</div>
+            <small class="text-muted">{{ s.institution_type }} &bull; {{ s.semester_class }}</small>
+          </td>
+          <td class="small">
+            <div>{{ s.pickup_location }}</div>
+            <span class="badge bg-light text-dark border">{{ s.preferred_plan }}</span>
+          </td>
+          <td class="small">
+            {% if s.transport_assignment %}
+              <div>{{ s.transport_assignment.route.route_code }}</div>
+              <small class="text-muted">{{ s.transport_assignment.vehicle.registration_number }}</small>
+            {% else %}
+              <span class="text-muted">Unassigned</span>
+            {% endif %}
+          </td>
+          <td>
+            <span class="badge badge-status-{{ s.status|lower }}">{{ s.status }}</span>
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              <a href="{{ url_for('admin.student_detail', student_id=s.id) }}" class="btn btn-sm btn-outline-dark">Profile</a>
+              {% if s.status == 'Pending' %}
+                <form method="post" action="{{ url_for('admin.approve_student', student_id=s.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No students match the selected filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

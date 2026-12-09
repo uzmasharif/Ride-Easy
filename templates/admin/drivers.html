@@ -1,0 +1,98 @@
+{% extends "admin/layout.html" %}
+{% block title %}Driver Management | Admin Portal{% endblock %}
+{% block page_title %}Driver Management{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-user-plus text-re-red me-2"></i>Add Driver</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Driver Full Name</label>
+          <input type="text" name="full_name" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">CNIC (Protected)</label>
+          <input type="text" name="cnic" class="form-control form-control-sm" placeholder="XXXXX-XXXXXXX-X" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Contact Number</label>
+          <input type="text" name="contact_number" class="form-control form-control-sm" placeholder="03XXXXXXXXX" required>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Driving Licence Number</label>
+          <input type="text" name="licence_number" class="form-control form-control-sm" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Employment Status</label>
+          <select name="employment_status" class="form-select form-select-sm">
+            <option value="Active">Active</option>
+            <option value="On Leave">On Leave</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-re-primary btn-sm w-100">Add Driver</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="re-card p-4">
+      <h5 class="mb-3">Registered Drivers</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Driver Name</th>
+              <th>CNIC (Masked)</th>
+              <th>Contact</th>
+              <th>Licence No</th>
+              <th>Assigned Vehicle(s)</th>
+              <th>Status</th>
+              <th>Edit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in drivers %}
+            <tr>
+              <td class="fw-semibold">{{ d.full_name }}</td>
+              <td><code>{{ d.cnic_masked }}</code></td>
+              <td>{{ d.contact_number }}</td>
+              <td><strong>{{ d.licence_number }}</strong></td>
+              <td class="small">
+                {% for v in d.vehicles %}
+                  <span class="badge bg-light text-dark border">{{ v.registration_number }}</span>
+                {% else %}
+                  <span class="text-muted">Unassigned</span>
+                {% endfor %}
+              </td>
+              <td><span class="badge {% if d.employment_status == 'Active' %}badge-status-active{% else %}badge-status-pending{% endif %}">{{ d.employment_status }}</span></td>
+              <td><button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editDriver{{ d.id }}">Edit</button></td>
+            </tr>
+
+            <div class="modal fade" id="editDriver{{ d.id }}" tabindex="-1">
+              <div class="modal-dialog">
+                <form method="post" action="{{ url_for('admin.edit_driver', driver_id=d.id) }}" class="modal-content">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="modal-header"><h5 class="modal-title">Edit Driver</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                  <div class="modal-body row g-2">
+                    <div class="col-12"><label class="form-label small">Full Name</label><input type="text" name="full_name" class="form-control form-control-sm" value="{{ d.full_name }}" required></div>
+                    <div class="col-6"><label class="form-label small">Contact Number</label><input type="text" name="contact_number" class="form-control form-control-sm" value="{{ d.contact_number }}" required></div>
+                    <div class="col-6"><label class="form-label small">Status</label><select name="employment_status" class="form-select form-select-sm">{% for st in ['Active','On Leave','Inactive'] %}<option value="{{ st }}" {% if d.employment_status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+                  </div>
+                  <div class="modal-footer"><button type="submit" class="btn btn-re-primary btn-sm">Update Driver</button></div>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No drivers added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

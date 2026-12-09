@@ -1,0 +1,375 @@
+:root {
+  --re-red: #D71920;
+  --re-red-dark: #B11218;
+  --re-red-soft: rgba(215, 25, 32, 0.08);
+  --re-black: #111111;
+  --re-white: #FFFFFF;
+  --re-gray: #F5F5F5;
+  --re-border: #E5E7EB;
+  --re-text-muted: #555B65;
+  --re-shadow-sm: 0 2px 10px rgba(17, 17, 17, 0.05);
+  --re-shadow-md: 0 10px 30px rgba(17, 17, 17, 0.08);
+  --re-radius: 14px;
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--re-black);
+  background-color: var(--re-white);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, h5, h6, .navbar-brand {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  color: var(--re-black);
+  font-weight: 700;
+}
+
+/* Official Logo Integrity - Never Stretch or Distort */
+.re-logo {
+  display: inline-block;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.re-logo-nav {
+  height: 48px;
+}
+
+.re-logo-auth {
+  height: 84px;
+}
+
+.re-logo-dash {
+  height: 44px;
+}
+
+.re-logo-footer {
+  height: 64px;
+  background: #FFFFFF;
+  border-radius: 50%;
+  padding: 4px;
+}
+
+/* Buttons & Theme Overrides */
+.btn-re-primary {
+  background-color: var(--re-red);
+  border-color: var(--re-red);
+  color: var(--re-white);
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.65rem 1.35rem;
+  transition: all 0.2s ease;
+}
+
+.btn-re-primary:hover, .btn-re-primary:focus {
+  background-color: var(--re-red-dark);
+  border-color: var(--re-red-dark);
+  color: var(--re-white);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(215, 25, 32, 0.25);
+}
+
+.btn-re-outline {
+  border: 2px solid var(--re-black);
+  color: var(--re-black);
+  background: transparent;
+  font-weight: 600;
+  border-radius: 10px;
+  padding: 0.6rem 1.3rem;
+  transition: all 0.2s ease;
+}
+
+.btn-re-outline:hover {
+  background: var(--re-black);
+  color: var(--re-white);
+}
+
+.text-re-red {
+  color: var(--re-red) !important;
+}
+
+.bg-re-gray {
+  background-color: var(--re-gray) !important;
+}
+
+.bg-re-black {
+  background-color: var(--re-black) !important;
+}
+
+.bg-re-red {
+  background-color: var(--re-red) !important;
+}
+
+/* Top Utility Bar */
+.re-topbar {
+  background-color: var(--re-black);
+  color: var(--re-white);
+  font-size: 0.85rem;
+  padding: 0.45rem 0;
+}
+
+.re-topbar a {
+  color: var(--re-white);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.re-topbar a:hover {
+  color: #FF8A8E;
+}
+
+/* Navbar */
+.re-navbar {
+  background: var(--re-white);
+  border-bottom: 1px solid var(--re-border);
+  box-shadow: var(--re-shadow-sm);
+}
+
+.re-navbar .nav-link {
+  color: var(--re-black);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.re-navbar .nav-link:hover,
+.re-navbar .nav-link.active {
+  color: var(--re-red);
+  background-color: var(--re-red-soft);
+}
+
+/* Hero Section */
+.re-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #F5F5F5 65%, rgba(215, 25, 32, 0.06) 100%);
+  padding: 4.5rem 0 4rem;
+  border-bottom: 1px solid var(--re-border);
+}
+
+.re-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--re-red-soft);
+  color: var(--re-red);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  margin-bottom: 1.15rem;
+}
+
+.re-hero-title {
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+/* Cards & Surfaces */
+.re-card {
+  background: var(--re-white);
+  border: 1px solid var(--re-border);
+  border-radius: var(--re-radius);
+  box-shadow: var(--re-shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.re-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--re-shadow-md);
+}
+
+.re-icon-box {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--re-red-soft);
+  color: var(--re-red);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+}
+
+/* Emergency Banner */
+.re-emergency-box {
+  background: linear-gradient(120deg, #111111 0%, #242424 65%, #D71920 140%);
+  color: var(--re-white);
+  border-radius: 18px;
+  padding: 2.5rem;
+  box-shadow: var(--re-shadow-md);
+}
+
+.re-emergency-box h2,
+.re-emergency-box h3 {
+  color: var(--re-white);
+}
+
+.re-phone-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  background: var(--re-red);
+  color: var(--re-white);
+  font-weight: 800;
+  font-size: 1.25rem;
+  padding: 0.85rem 1.75rem;
+  border-radius: 12px;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.re-phone-pill:hover {
+  background: var(--re-red-dark);
+  color: var(--re-white);
+  transform: scale(1.03);
+}
+
+/* Footer */
+.re-footer {
+  background-color: var(--re-black);
+  color: #D1D5DB;
+  padding: 3.5rem 0 2rem;
+}
+
+.re-footer h5, .re-footer h6 {
+  color: var(--re-white);
+}
+
+.re-footer a {
+  color: #D1D5DB;
+  text-decoration: none;
+}
+
+.re-footer a:hover {
+  color: var(--re-red);
+}
+
+/* Dashboard Layout (Student & Admin) */
+.re-dash-wrapper {
+  min-height: 100vh;
+  background-color: var(--re-gray);
+}
+
+.re-sidebar {
+  width: 268px;
+  background-color: var(--re-black);
+  color: var(--re-white);
+  min-height: 100vh;
+  flex-shrink: 0;
+}
+
+.re-sidebar .nav-link {
+  color: #D1D5DB;
+  padding: 0.72rem 1rem;
+  border-radius: 10px;
+  font-weight: 500;
+  font-size: 0.93rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.25rem;
+  transition: all 0.15s ease;
+}
+
+.re-sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--re-white);
+}
+
+.re-sidebar .nav-link.active {
+  background: var(--re-red);
+  color: var(--re-white);
+  font-weight: 600;
+}
+
+.re-dash-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.re-dash-topbar {
+  background: var(--re-white);
+  border-bottom: 1px solid var(--re-border);
+  padding: 0.9rem 1.5rem;
+}
+
+/* Stat Cards */
+.re-stat-card {
+  background: var(--re-white);
+  border: 1px solid var(--re-border);
+  border-radius: var(--re-radius);
+  padding: 1.25rem;
+  box-shadow: var(--re-shadow-sm);
+  height: 100%;
+}
+
+.re-stat-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--re-text-muted);
+}
+
+.re-stat-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--re-black);
+  margin-top: 0.25rem;
+}
+
+.re-stat-accent {
+  border-left: 4px solid var(--re-red);
+}
+
+/* Tables */
+.table thead th {
+  background-color: var(--re-gray);
+  color: var(--re-black);
+  font-weight: 700;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 2px solid var(--re-border);
+}
+
+/* Status Badges */
+.badge-status-approved, .badge-status-paid, .badge-status-verified, .badge-status-active, .badge-status-resolved {
+  background-color: #DCFCE7;
+  color: #166534;
+}
+
+.badge-status-pending, .badge-status-partially {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+
+.badge-status-rejected, .badge-status-overdue, .badge-status-unpaid, .badge-status-suspended {
+  background-color: #FEE2E2;
+  color: #991B1B;
+}
+
+.badge-status-progress {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+
+/* Responsive Sidebar Drawer on Mobile */
+@media (max-width: 991.98px) {
+  .re-sidebar {
+    position: fixed;
+    left: -280px;
+    top: 0;
+    bottom: 0;
+    z-index: 1050;
+    transition: left 0.25s ease;
+    overflow-y: auto;
+  }
+  .re-sidebar.show {
+    left: 0;
+  }
+}

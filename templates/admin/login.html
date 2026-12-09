@@ -1,0 +1,45 @@
+{% extends "public/layout.html" %}
+{% block title %}Admin Login | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="re-card p-4 p-md-5 border-top border-4 border-danger">
+          <div class="text-center mb-4">
+            <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo re-logo-auth mb-3">
+            <h3 class="mb-1">Administrator Portal</h3>
+            <p class="text-muted small mb-0">Authorized Management Access Only &bull; {{ brand.identity }}</p>
+          </div>
+
+          <form method="post" novalidate>
+            {{ form.hidden_tag() }}
+            <div class="mb-3">
+              {{ form.admin_name.label(class="form-label fw-semibold") }}
+              {{ form.admin_name(class="form-control", placeholder="Enter Admin Name") }}
+              {% for err in form.admin_name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              {{ form.cnic.label(class="form-label fw-semibold") }}
+              {{ form.cnic(class="form-control", placeholder="XXXXX-XXXXXXX-X") }}
+              {% for err in form.cnic.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="mb-4">
+              {{ form.password.label(class="form-label fw-semibold") }}
+              {{ form.password(class="form-control", placeholder="Enter Administrator Password") }}
+              {% for err in form.password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            {{ form.submit(class="btn btn-re-primary btn-lg w-100") }}
+          </form>
+
+          <div class="alert alert-light border small text-muted mt-4 mb-0">
+            <i class="fa-solid fa-lock text-re-red me-1"></i>
+            Security Notice: Admin Name, CNIC, and Password are all required. Public admin registration is disabled.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

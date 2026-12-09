@@ -1,0 +1,47 @@
+{% extends "public/layout.html" %}
+{% block title %}Registration Submitted | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7">
+        <div class="re-card p-5 text-center">
+          <div class="re-icon-box mx-auto mb-3 bg-success-subtle text-success" style="width:68px;height:68px;font-size:2rem;">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 class="mb-3">Application Received</h2>
+          <p class="lead fw-semibold text-dark mb-3">
+            Your registration request has been submitted successfully. Please wait for admin approval.
+          </p>
+          <div class="bg-re-gray rounded-3 p-3 mb-4 text-start">
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Applicant Name</span>
+              <strong>{{ student_name }}</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Student Registration ID</span>
+              <strong class="text-re-red">{{ registration_id }}</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1 border-bottom">
+              <span class="text-muted">Application Number</span>
+              <strong>{{ application_number }}</strong>
+            </div>
+            <div class="d-flex justify-content-between py-1">
+              <span class="text-muted">Current Status</span>
+              <span class="badge badge-status-pending">Pending Admin Approval</span>
+            </div>
+          </div>
+          <p class="small text-muted mb-4">
+            Save your Student Registration ID (<strong>{{ registration_id }}</strong>). Full portal access and transport assignment will unlock once an administrator approves your application.
+          </p>
+          <div class="d-flex justify-content-center gap-3">
+            <a href="{{ url_for('public.index') }}" class="btn btn-re-outline">Back to Home</a>
+            <a href="{{ url_for('auth.student_login') }}" class="btn btn-re-primary">Student Login</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "public/layout.html" %}
+{% block title %}Fee Structure | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray border-bottom">
+  <div class="container">
+    <span class="text-re-red fw-bold text-uppercase small">Transparent Plans</span>
+    <h1 class="mt-1">Transport Fee Structure</h1>
+    <p class="lead text-muted mb-0">General transport plans and route-based fee schedules for University, College, and School students.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4 mb-5">
+      <div class="col-md-6">
+        <div class="re-card p-4 h-100 border-top border-4 border-dark">
+          <span class="badge bg-re-black mb-2">Flexible Option</span>
+          <h3>Monthly Transport Plan</h3>
+          <p class="text-muted small">Ideal for students preferring month-to-month billing aligned with regular academic schedules.</p>
+          <ul class="small text-muted ps-3 mb-4">
+            <li>Route-based monthly fee</li>
+            <li>Pay via Cash or Bank Transfer receipt upload</li>
+            <li>Download verified PDF payment receipts</li>
+          </ul>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-re-outline">Select Monthly Plan</a>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="re-card p-4 h-100 border-top border-4 border-danger">
+          <span class="badge bg-re-red mb-2">Best Value</span>
+          <h3>Semester Transport Plan</h3>
+          <p class="text-muted small">Convenient full-semester coverage designed for university and college students.</p>
+          <ul class="small text-muted ps-3 mb-4">
+            <li>Cost-effective semester rate</li>
+            <li>Priority seat reservation across the semester</li>
+            <li>Partial installment support with full ledger history</li>
+          </ul>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-re-primary">Select Semester Plan</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="re-card p-4">
+      <h4 class="mb-3">Standard Route Fee Schedule</h4>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Route Name</th>
+              <th>Origin &rarr; Destination</th>
+              <th>Monthly Plan (PKR)</th>
+              <th>Semester Plan (PKR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in routes %}
+            <tr>
+              <td><span class="badge bg-re-black">{{ r.route_code }}</span></td>
+              <td class="fw-semibold">{{ r.route_name }}</td>
+              <td class="small text-muted">{{ r.origin }} &rarr; {{ r.destination }}</td>
+              <td class="fw-bold">PKR {{ "{:,.2f}".format(r.monthly_fee) }}</td>
+              <td class="fw-bold text-re-red">PKR {{ "{:,.2f}".format(r.semester_fee) }}</td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Route fee schedules will appear here once published by administration. Final individual fees are assigned upon registration approval.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

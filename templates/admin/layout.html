@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="d-flex re-dash-wrapper">
+  <div id="sidebarBackdrop" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none" style="z-index: 1040;"></div>
+  <aside id="dashboardSidebar" class="re-sidebar p-3 d-flex flex-column">
+    <a href="{{ url_for('admin.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white pb-3 mb-3 border-bottom border-secondary">
+      <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo re-logo-dash bg-white rounded-circle p-1">
+      <div class="lh-1">
+        <div class="fw-bold small">RIDE EASY</div>
+        <small class="text-re-red" style="font-size: 0.7rem;">Admin Control Center</small>
+      </div>
+    </a>
+
+    <nav class="nav flex-column flex-grow-1">
+      <a class="nav-link {% if request.endpoint == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </a>
+      <a class="nav-link {% if request.endpoint in ['admin.students', 'admin.student_detail'] %}active{% endif %}" href="{{ url_for('admin.students') }}">
+        <i class="fa-solid fa-users"></i> Students &amp; Approvals
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.fees' %}active{% endif %}" href="{{ url_for('admin.fees') }}">
+        <i class="fa-solid fa-coins"></i> Fee Management
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.paid_students' %}active{% endif %}" href="{{ url_for('admin.paid_students') }}">
+        <i class="fa-solid fa-circle-check"></i> Paid Students
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.unpaid_students' %}active{% endif %}" href="{{ url_for('admin.unpaid_students') }}">
+        <i class="fa-solid fa-circle-exclamation"></i> Unpaid Students
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.payments' %}active{% endif %}" href="{{ url_for('admin.payments') }}">
+        <i class="fa-solid fa-receipt"></i> Payment Verification
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.vehicles' %}active{% endif %}" href="{{ url_for('admin.vehicles') }}">
+        <i class="fa-solid fa-bus"></i> Vehicles
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.routes' %}active{% endif %}" href="{{ url_for('admin.routes') }}">
+        <i class="fa-solid fa-route"></i> Routes &amp; Stops
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.drivers' %}active{% endif %}" href="{{ url_for('admin.drivers') }}">
+        <i class="fa-solid fa-id-badge"></i> Drivers
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.notifications' %}active{% endif %}" href="{{ url_for('admin.notifications') }}">
+        <i class="fa-solid fa-bullhorn"></i> Notifications
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.complaints' %}active{% endif %}" href="{{ url_for('admin.complaints') }}">
+        <i class="fa-solid fa-headset"></i> Complaints &amp; Inbox
+      </a>
+      <a class="nav-link {% if request.endpoint == 'admin.reports' %}active{% endif %}" href="{{ url_for('admin.reports') }}">
+        <i class="fa-solid fa-file-pdf"></i> Reports &amp; Exports
+      </a>
+    </nav>
+
+    <div class="pt-3 border-top border-secondary">
+      <div class="small text-secondary mb-2">Signed in: <strong class="text-white">{{ current_user.name }}</strong></div>
+      <form method="post" action="{{ url_for('auth.admin_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light btn-sm w-100">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Secure Logout
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="re-dash-main d-flex flex-column">
+    <header class="re-dash-topbar d-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <button id="sidebarToggle" class="btn btn-outline-dark btn-sm d-lg-none" type="button">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <h5 class="mb-0">{% block page_title %}Admin Dashboard{% endblock %}</h5>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <a href="{{ url_for('public.index') }}" target="_blank" class="btn btn-sm btn-outline-secondary d-none d-sm-inline">Public Site</a>
+        <span class="badge bg-re-red">Admin: {{ current_user.name }}</span>
+      </div>
+    </header>
+
+    <div class="p-4 flex-grow-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block admin_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

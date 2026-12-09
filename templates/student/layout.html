@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="d-flex re-dash-wrapper">
+  <div id="sidebarBackdrop" class="position-fixed top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-none" style="z-index: 1040;"></div>
+  <aside id="dashboardSidebar" class="re-sidebar p-3 d-flex flex-column">
+    <a href="{{ url_for('student.dashboard') }}" class="d-flex align-items-center gap-2 text-decoration-none text-white pb-3 mb-3 border-bottom border-secondary">
+      <img src="{{ url_for('static', filename='images/ride-easy-logo.webp') }}" alt="Ride Easy Official Logo" class="re-logo re-logo-dash bg-white rounded-circle p-1">
+      <div class="lh-1">
+        <div class="fw-bold small">RIDE EASY</div>
+        <small class="text-re-red" style="font-size: 0.7rem;">Student Portal</small>
+      </div>
+    </a>
+
+    <nav class="nav flex-column flex-grow-1">
+      <a class="nav-link {% if request.endpoint == 'student.dashboard' %}active{% endif %}" href="{{ url_for('student.dashboard') }}">
+        <i class="fa-solid fa-gauge"></i> Dashboard Overview
+      </a>
+      <a class="nav-link {% if request.endpoint == 'student.profile' %}active{% endif %}" href="{{ url_for('student.profile') }}">
+        <i class="fa-solid fa-id-card"></i> My Profile
+      </a>
+      <a class="nav-link {% if request.endpoint == 'student.transport' %}active{% endif %}" href="{{ url_for('student.transport') }}">
+        <i class="fa-solid fa-bus"></i> My Transport
+      </a>
+      <a class="nav-link {% if request.endpoint == 'student.fees' %}active{% endif %}" href="{{ url_for('student.fees') }}">
+        <i class="fa-solid fa-wallet"></i> My Fees &amp; Receipts
+      </a>
+      <a class="nav-link {% if request.endpoint == 'student.notifications' %}active{% endif %}" href="{{ url_for('student.notifications') }}">
+        <i class="fa-solid fa-bell"></i> Notifications
+      </a>
+      <a class="nav-link {% if request.endpoint == 'student.complaints' %}active{% endif %}" href="{{ url_for('student.complaints') }}">
+        <i class="fa-solid fa-comment-dots"></i> Complaints &amp; Feedback
+      </a>
+    </nav>
+
+    <div class="pt-3 border-top border-secondary">
+      <div class="small text-secondary mb-2">Emergency: <a href="tel:{{ brand.emergency }}" class="text-white fw-semibold text-decoration-none">{{ brand.emergency }}</a></div>
+      <form method="post" action="{{ url_for('auth.student_logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-light btn-sm w-100">
+          <i class="fa-solid fa-right-from-bracket me-1"></i> Logout
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="re-dash-main d-flex flex-column">
+    <header class="re-dash-topbar d-flex align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-2">
+        <button id="sidebarToggle" class="btn btn-outline-dark btn-sm d-lg-none" type="button">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <h5 class="mb-0">{% block page_title %}Student Dashboard{% endblock %}</h5>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-light text-dark border d-none d-sm-inline">{{ current_user.registration_id }}</span>
+        <span class="fw-semibold small">{{ current_user.full_name }}</span>
+      </div>
+    </header>
+
+    <div class="p-4 flex-grow-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block student_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

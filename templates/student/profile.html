@@ -1,0 +1,66 @@
+{% extends "student/layout.html" %}
+{% block title %}My Profile | {{ brand.identity }}{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block student_content %}
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="re-card p-4 h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-shield-halved text-re-red me-2"></i>Verified Academic &amp; Identity Record</h5>
+      <p class="small text-muted">Verified fields can only be changed by Ride Easy administration to protect account integrity.</p>
+      <table class="table table-sm mb-0">
+        <tbody>
+          <tr><th class="text-muted">Registration ID</th><td><strong>{{ student.registration_id }}</strong></td></tr>
+          <tr><th class="text-muted">Full Name</th><td>{{ student.full_name }}</td></tr>
+          <tr><th class="text-muted">Father's Name</th><td>{{ student.father_name }}</td></tr>
+          <tr><th class="text-muted">CNIC / B-Form</th><td><code>{{ student.cnic_masked }}</code> <small class="text-muted">(Protected)</small></td></tr>
+          <tr><th class="text-muted">Email</th><td>{{ student.email }}</td></tr>
+          <tr><th class="text-muted">Institution</th><td>{{ student.institution_name }} ({{ student.institution_type }})</td></tr>
+          <tr><th class="text-muted">Department</th><td>{{ student.department }}</td></tr>
+          <tr><th class="text-muted">Semester / Class</th><td>{{ student.semester_class }}</td></tr>
+          <tr><th class="text-muted">Transport Plan</th><td>{{ student.preferred_plan }}</td></tr>
+          <tr><th class="text-muted">Destination</th><td>{{ student.destination }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="re-card p-4 h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-pen-to-square text-re-red me-2"></i>Update Permitted Information</h5>
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        <div class="mb-3">
+          {{ form.contact_number.label(class="form-label fw-semibold") }}
+          {{ form.contact_number(class="form-control") }}
+          {% for err in form.contact_number.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.pickup_location.label(class="form-label fw-semibold") }}
+          {{ form.pickup_location(class="form-control") }}
+          {% for err in form.pickup_location.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <div class="mb-3">
+          {{ form.home_address.label(class="form-label fw-semibold") }}
+          {{ form.home_address(class="form-control", rows=2) }}
+          {% for err in form.home_address.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+        </div>
+        <hr>
+        <div class="row g-2 mb-3">
+          <div class="col-md-6">
+            {{ form.new_password.label(class="form-label fw-semibold") }}
+            {{ form.new_password(class="form-control", placeholder="Leave blank to keep current") }}
+            {% for err in form.new_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            {{ form.confirm_password.label(class="form-label fw-semibold") }}
+            {{ form.confirm_password(class="form-control") }}
+            {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+        </div>
+        {{ form.submit(class="btn btn-re-primary") }}
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,365 @@
+{% extends "admin/layout.html" %}
+{% block title %}Fee Management | {{ brand.identity }}{% endblock %}
+{% block page_title %}Fee Management &amp; Financial Analytics{% endblock %}
+
+{% block admin_content %}
+<!-- Section 12F Financial Overview (Admin Only) -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">1. Total Fees Assigned</div>
+      <div class="re-stat-value fs-4">PKR {{ "{:,.2f}".format(overview.total_fees_assigned) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card border-start border-4 border-success">
+      <div class="re-stat-label">2. Total Money Collected</div>
+      <div class="re-stat-value fs-4 text-success">PKR {{ "{:,.2f}".format(overview.total_money_collected) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card border-start border-4 border-warning">
+      <div class="re-stat-label">3. Total Outstanding Fees</div>
+      <div class="re-stat-value fs-4">PKR {{ "{:,.2f}".format(overview.total_outstanding_fees) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card border-start border-4 border-danger">
+      <div class="re-stat-label">4. Total Overdue Fees</div>
+      <div class="re-stat-value fs-4 text-re-red">PKR {{ "{:,.2f}".format(overview.total_overdue_fees) }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">5. Students Who Have Paid</div>
+      <div class="re-stat-value fs-4 text-success">{{ overview.paid_students_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">6. Students Who Have Not Paid</div>
+      <div class="re-stat-value fs-4 text-danger">{{ overview.unpaid_students_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">7. Partially Paid Students</div>
+      <div class="re-stat-value fs-4 text-warning">{{ overview.partial_students_count }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">8. Total Registered Students</div>
+      <div class="re-stat-value fs-4">{{ overview.total_students_count }}</div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters & Quick Actions -->
+<div class="re-card p-4 mb-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h5 class="mb-0">Filter Financial Records</h5>
+    <div class="d-flex flex-wrap gap-2">
+      <button class="btn btn-sm btn-re-primary" data-bs-toggle="modal" data-bs-target="#assignFeeModal">
+        <i class="fa-solid fa-plus me-1"></i> Assign Student Fee
+      </button>
+      <a href="{{ url_for('admin.paid_students') }}" class="btn btn-sm btn-outline-success">Paid Students</a>
+      <a href="{{ url_for('admin.unpaid_students') }}" class="btn btn-sm btn-outline-danger">Unpaid Students</a>
+      <a href="{{ url_for('admin.payments', status='Pending') }}" class="btn btn-sm btn-outline-dark">Verify Bank Slips</a>
+    </div>
+  </div>
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Date Range</label>
+      <select id="datePresetSelect" name="preset" class="form-select form-select-sm">
+        <option value="all" {% if filters.preset == 'all' %}selected{% endif %}>All Time</option>
+        <option value="today" {% if filters.preset == 'today' %}selected{% endif %}>Today</option>
+        <option value="this_month" {% if filters.preset == 'this_month' %}selected{% endif %}>This Month</option>
+        <option value="prev_month" {% if filters.preset == 'prev_month' %}selected{% endif %}>Previous Month</option>
+        <option value="custom" {% if filters.preset == 'custom' %}selected{% endif %}>Custom Date Range</option>
+      </select>
+    </div>
+    <div class="col-md-2 custom-date-range d-none">
+      <label class="form-label small fw-semibold">Start Date</label>
+      <input type="date" name="start_date" value="{{ filters.start_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2 custom-date-range d-none">
+      <label class="form-label small fw-semibold">End Date</label>
+      <input type="date" name="end_date" value="{{ filters.end_date }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Route</label>
+      <select name="route_id" class="form-select form-select-sm">
+        <option value="">All Routes</option>
+        {% for r in routes %}
+          <option value="{{ r.id }}" {% if filters.route_id == r.id %}selected{% endif %}>{{ r.route_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Institution</label>
+      <input type="text" name="institution" value="{{ filters.institution }}" class="form-control form-control-sm" placeholder="Filter institution...">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Status</label>
+      <select name="status" class="form-select form-select-sm">
+        <option value="">All Statuses</option>
+        {% for st in ['Paid', 'Partially Paid', 'Unpaid', 'Overdue'] %}
+          <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold">Student Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Name or Reg ID">
+    </div>
+    <div class="col-12 d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-sm btn-re-primary px-4">Apply Filters</button>
+      <a href="{{ url_for('admin.fees') }}" class="btn btn-sm btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<!-- Analytics Charts -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-5">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Monthly Income Trend (PKR)</h6>
+      <canvas id="feeTrendChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-3">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Student Payment Breakdown</h6>
+      <canvas id="feePieChart" height="200"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="re-card p-4 h-100">
+      <h6 class="mb-3">Route-wise Collected vs Outstanding</h6>
+      <canvas id="feeRouteChart" height="200"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- Complete Student Fee Records Table -->
+<div class="re-card p-4">
+  <h5 class="mb-3">Student Fee Records</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Registration ID</th>
+          <th>Period / Route</th>
+          <th>Total Fee</th>
+          <th>Paid Fee</th>
+          <th>Remaining Fee</th>
+          <th>Due Date</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for f in fee_records %}
+        <tr>
+          <td>
+            <a href="{{ url_for('admin.student_detail', student_id=f.student_id) }}" class="fw-semibold text-dark text-decoration-none">{{ f.student.full_name }}</a>
+            <div class="small text-muted">{{ f.student.institution_name }}</div>
+          </td>
+          <td><strong>{{ f.student.registration_id }}</strong></td>
+          <td class="small">
+            <div>{{ f.billing_period }} ({{ f.plan_type }})</div>
+            <span class="text-muted">{{ f.route.route_name if f.route else "No route linked" }}</span>
+          </td>
+          <td class="fw-semibold">PKR {{ "{:,.2f}".format(f.total_fee) }}</td>
+          <td class="text-success fw-semibold">PKR {{ "{:,.2f}".format(f.paid_amount) }}</td>
+          <td class="text-re-red fw-semibold">PKR {{ "{:,.2f}".format(f.remaining_amount) }}</td>
+          <td class="small">{{ f.due_date.isoformat() }}</td>
+          <td>
+            <span class="badge {% if f.status == 'Paid' %}badge-status-paid{% elif f.status == 'Partially Paid' %}badge-status-partially{% else %}badge-status-overdue{% endif %}">
+              {{ f.status }}
+            </span>
+          </td>
+          <td>
+            <div class="d-flex flex-wrap gap-1">
+              {% if f.remaining_amount > 0 %}
+                <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#cashModal{{ f.id }}">Cash Pay</button>
+              {% endif %}
+              <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editFeeModal{{ f.id }}">Edit</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Record Cash Payment Modal -->
+        <div class="modal fade" id="cashModal{{ f.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <form method="post" action="{{ url_for('admin.record_cash_payment', fee_id=f.id) }}" class="modal-content">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="modal-header">
+                <h5 class="modal-title">Record Cash Payment &mdash; {{ f.student.full_name }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body">
+                <p class="small text-muted">Remaining Balance: <strong>PKR {{ "{:,.2f}".format(f.remaining_amount) }}</strong>. Enter partial or full amount received.</p>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Amount Received (PKR)</label>
+                  <input type="number" step="0.01" min="1" name="amount" class="form-control" value="{{ f.remaining_amount }}" required>
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Payment Date (Optional)</label>
+                  <input type="date" name="payment_date" class="form-control">
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Remarks</label>
+                  <input type="text" name="remarks" class="form-control" value="Cash payment received at office">
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-success">Record &amp; Verify Payment</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Edit Fee Modal -->
+        <div class="modal fade" id="editFeeModal{{ f.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <form method="post" action="{{ url_for('admin.edit_fee', fee_id=f.id) }}" class="modal-content">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <div class="modal-header">
+                <h5 class="modal-title">Update Fee &mdash; {{ f.student.registration_id }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body row g-2">
+                <div class="col-6"><label class="form-label small">Billing Period</label><input type="text" name="billing_period" class="form-control form-control-sm" value="{{ f.billing_period }}" required></div>
+                <div class="col-6"><label class="form-label small">Plan Type</label><select name="plan_type" class="form-select form-select-sm"><option value="Monthly" {% if f.plan_type == 'Monthly' %}selected{% endif %}>Monthly</option><option value="Semester" {% if f.plan_type == 'Semester' %}selected{% endif %}>Semester</option></select></div>
+                <div class="col-4"><label class="form-label small">Base Fee</label><input type="number" step="0.01" min="0" name="base_fee" class="form-control form-control-sm" value="{{ f.base_fee }}" required></div>
+                <div class="col-4"><label class="form-label small">Discount</label><input type="number" step="0.01" min="0" name="discount_amount" class="form-control form-control-sm" value="{{ f.discount_amount }}" required></div>
+                <div class="col-4"><label class="form-label small">Extra Charges</label><input type="number" step="0.01" min="0" name="additional_charges" class="form-control form-control-sm" value="{{ f.additional_charges }}" required></div>
+                <div class="col-12"><label class="form-label small">Due Date</label><input type="date" name="due_date" class="form-control form-control-sm" value="{{ f.due_date.isoformat() }}" required></div>
+                <div class="col-12"><label class="form-label small">Notes</label><textarea name="notes" class="form-control form-control-sm" rows="2">{{ f.notes or '' }}</textarea></div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-re-primary">Save Fee Updates</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No fee records found for current filter.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Assign Fee Modal -->
+<div class="modal fade" id="assignFeeModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <form method="post" action="{{ url_for('admin.fees') }}" class="modal-content">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="modal-header"><h5 class="modal-title">Assign Transport Fee to Student</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body row g-3">
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Student</label>
+          <select name="student_id" class="form-select form-select-sm" required>
+            <option value="">Select Student...</option>
+            {% for stu in students %}
+              <option value="{{ stu.id }}">{{ stu.registration_id }} &mdash; {{ stu.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small fw-semibold">Route (Optional auto-fill)</label>
+          <select id="assignFeeRoute" name="route_id" class="form-select form-select-sm">
+            <option value="">Custom / Assigned Route</option>
+            {% for r in routes %}
+              <option value="{{ r.id }}" data-monthly="{{ r.monthly_fee }}" data-semester="{{ r.semester_fee }}">{{ r.route_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Plan Type</label>
+          <select id="assignFeePlan" name="plan_type" class="form-select form-select-sm">
+            <option value="Monthly">Monthly</option>
+            <option value="Semester">Semester</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Billing Period</label>
+          <input type="text" name="billing_period" class="form-control form-control-sm" placeholder="e.g. December 2026" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Payment Due Date</label>
+          <input type="date" name="due_date" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Base Fee (PKR)</label>
+          <input id="assignFeeBase" type="number" step="0.01" min="0" name="base_fee" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Authorized Discount (PKR)</label>
+          <input type="number" step="0.01" min="0" name="discount_amount" class="form-control form-control-sm" value="0">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-semibold">Additional Charges (PKR)</label>
+          <input type="number" step="0.01" min="0" name="additional_charges" class="form-control form-control-sm" value="0">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-semibold">Notes (Optional)</label>
+          <input type="text" name="notes" class="form-control form-control-sm" placeholder="Discount reason or remarks">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-re-primary">Assign Fee Record</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const c = {{ charts|tojson }};
+  new Chart(document.getElementById("feeTrendChart"), {
+    type: "line",
+    data: {
+      labels: c.month_labels,
+      datasets: [{
+        label: "Monthly Income (PKR)",
+        data: c.monthly_values,
+        borderColor: "#D71920",
+        backgroundColor: "rgba(215, 25, 32, 0.12)",
+        fill: true,
+        tension: 0.3
+      }]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById("feePieChart"), {
+    type: "doughnut",
+    data: {
+      labels: ["Paid", "Partial", "Unpaid"],
+      datasets: [{ data: c.paid_vs_unpaid, backgroundColor: ["#16A34A", "#F59E0B", "#D71920"] }]
+    },
+    options: { responsive: true }
+  });
+  new Chart(document.getElementById("feeRouteChart"), {
+    type: "bar",
+    data: {
+      labels: c.route_labels,
+      datasets: [
+        { label: "Collected", data: c.route_collected, backgroundColor: "#16A34A" },
+        { label: "Outstanding", data: c.route_outstanding, backgroundColor: "#D71920" }
+      ]
+    },
+    options: { responsive: true }
+  });
+});
+</script>
+{% endblock %}

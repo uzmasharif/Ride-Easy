@@ -1,0 +1,43 @@
+{% extends "student/layout.html" %}
+{% block title %}Notifications | {{ brand.identity }}{% endblock %}
+{% block page_title %}Notifications &amp; Announcements{% endblock %}
+
+{% block student_content %}
+<div class="re-card p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="mb-0"><i class="fa-solid fa-bell text-re-red me-2"></i>Your Notifications</h5>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="mark_all">
+      <button type="submit" class="btn btn-sm btn-outline-dark">Mark All as Read</button>
+    </form>
+  </div>
+  {% if notifications %}
+    <div class="list-group">
+      {% for n in notifications %}
+      <div class="list-group-item d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 {% if not n.is_read %}bg-light border-start border-4 border-danger{% endif %}">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="badge bg-re-black">{{ n.category }}</span>
+            <strong>{{ n.title }}</strong>
+            {% if not n.is_read %}<span class="badge bg-re-red">New</span>{% endif %}
+          </div>
+          <p class="small text-muted mb-1">{{ n.message }}</p>
+          <small class="text-secondary">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+        </div>
+        {% if not n.is_read %}
+          <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="mark_one">
+            <input type="hidden" name="notification_id" value="{{ n.id }}">
+            <button type="submit" class="btn btn-sm btn-outline-secondary">Mark Read</button>
+          </form>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted text-center py-4 mb-0">You have no notifications yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

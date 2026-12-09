@@ -1,0 +1,152 @@
+{% extends "admin/layout.html" %}
+{% block title %}Route Management | Admin Portal{% endblock %}
+{% block page_title %}Routes, Pickup Points &amp; Timings{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-plus text-re-red me-2"></i>Create New Route</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="row g-2 mb-2">
+          <div class="col-4">
+            <label class="form-label small fw-semibold">Code</label>
+            <input type="text" name="route_code" class="form-control form-control-sm" placeholder="RT-A1" required>
+          </div>
+          <div class="col-8">
+            <label class="form-label small fw-semibold">Route Name</label>
+            <input type="text" name="route_name" class="form-control form-control-sm" placeholder="University Express" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Origin</label>
+            <input type="text" name="origin" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Destination</label>
+            <input type="text" name="destination" class="form-control form-control-sm" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Departure Time</label>
+            <input type="text" name="departure_time" class="form-control form-control-sm" placeholder="07:30 AM" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Arrival Time</label>
+            <input type="text" name="arrival_time" class="form-control form-control-sm" placeholder="08:15 AM" required>
+          </div>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Monthly Fee (PKR)</label>
+            <input type="number" step="0.01" min="0" name="monthly_fee" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Semester Fee (PKR)</label>
+            <input type="number" step="0.01" min="0" name="semester_fee" class="form-control form-control-sm" required>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Primary Vehicle</label>
+          <select name="vehicle_id" class="form-select form-select-sm">
+            <option value="">Assign later</option>
+            {% for v in vehicles %}
+              <option value="{{ v.id }}">{{ v.registration_number }} ({{ v.vehicle_type }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description</label>
+          <textarea name="description" class="form-control form-control-sm" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn btn-re-primary btn-sm w-100">Create Route</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="d-grid gap-3">
+      {% for r in routes %}
+      <div class="re-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="badge bg-re-black me-1">{{ r.route_code }}</span>
+            <strong class="fs-5">{{ r.route_name }}</strong>
+            {% if not r.is_active %}<span class="badge bg-secondary ms-1">Inactive</span>{% endif %}
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editRoute{{ r.id }}">Edit</button>
+            <form method="post" action="{{ url_for('admin.delete_route', route_id=r.id) }}" onsubmit="return confirm('Delete this route?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+        <div class="small text-muted mb-2">
+          {{ r.origin }} &rarr; {{ r.destination }} &bull; {{ r.departure_time }} - {{ r.arrival_time }} &bull;
+          Vehicle: <strong>{{ r.vehicle.registration_number if r.vehicle else "Unassigned" }}</strong> &bull;
+          Students: <strong>{{ r.active_students_count }}</strong>
+        </div>
+        <div class="small mb-3">
+          Monthly: <strong>PKR {{ "{:,.2f}".format(r.monthly_fee) }}</strong> &bull;
+          Semester: <strong>PKR {{ "{:,.2f}".format(r.semester_fee) }}</strong>
+        </div>
+
+        <!-- Stops -->
+        <div class="bg-re-gray p-3 rounded-3">
+          <div class="small fw-bold mb-2">Pickup &amp; Drop-off Stops ({{ r.stops|length }})</div>
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            {% for s in r.stops %}
+            <div class="badge bg-white text-dark border d-inline-flex align-items-center gap-2 py-1 px-2">
+              <span>{{ s.stop_order }}. {{ s.stop_name }} ({{ s.stop_type }}{% if s.pickup_time %}, {{ s.pickup_time }}{% endif %})</span>
+              <form method="post" action="{{ url_for('admin.delete_route_stop', stop_id=s.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn-close" style="font-size: 0.55rem;" aria-label="Remove stop"></button>
+              </form>
+            </div>
+            {% else %}
+            <span class="small text-muted">No stops added yet.</span>
+            {% endfor %}
+          </div>
+          <form method="post" action="{{ url_for('admin.add_route_stop', route_id=r.id) }}" class="row g-2 align-items-center">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-4"><input type="text" name="stop_name" class="form-control form-control-sm" placeholder="Stop name" required></div>
+            <div class="col-md-3"><select name="stop_type" class="form-select form-select-sm"><option value="Pickup">Pickup</option><option value="Drop-off">Drop-off</option><option value="Both">Both</option></select></div>
+            <div class="col-md-2"><input type="text" name="pickup_time" class="form-control form-control-sm" placeholder="07:40 AM"></div>
+            <div class="col-md-1"><input type="number" name="stop_order" class="form-control form-control-sm" value="{{ (r.stops|length) + 1 }}" min="1"></div>
+            <div class="col-md-2"><button type="submit" class="btn btn-sm btn-re-primary w-100">Add Stop</button></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal fade" id="editRoute{{ r.id }}" tabindex="-1">
+        <div class="modal-dialog">
+          <form method="post" action="{{ url_for('admin.edit_route', route_id=r.id) }}" class="modal-content">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="modal-header"><h5 class="modal-title">Edit Route {{ r.route_code }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body row g-2">
+              <div class="col-12"><label class="form-label small">Route Name</label><input type="text" name="route_name" class="form-control form-control-sm" value="{{ r.route_name }}" required></div>
+              <div class="col-6"><label class="form-label small">Origin</label><input type="text" name="origin" class="form-control form-control-sm" value="{{ r.origin }}" required></div>
+              <div class="col-6"><label class="form-label small">Destination</label><input type="text" name="destination" class="form-control form-control-sm" value="{{ r.destination }}" required></div>
+              <div class="col-6"><label class="form-label small">Departure</label><input type="text" name="departure_time" class="form-control form-control-sm" value="{{ r.departure_time }}" required></div>
+              <div class="col-6"><label class="form-label small">Arrival</label><input type="text" name="arrival_time" class="form-control form-control-sm" value="{{ r.arrival_time }}" required></div>
+              <div class="col-6"><label class="form-label small">Monthly Fee</label><input type="number" step="0.01" name="monthly_fee" class="form-control form-control-sm" value="{{ r.monthly_fee }}" required></div>
+              <div class="col-6"><label class="form-label small">Semester Fee</label><input type="number" step="0.01" name="semester_fee" class="form-control form-control-sm" value="{{ r.semester_fee }}" required></div>
+              <div class="col-8"><label class="form-label small">Vehicle</label><select name="vehicle_id" class="form-select form-select-sm"><option value="">None</option>{% for v in vehicles %}<option value="{{ v.id }}" {% if r.vehicle_id == v.id %}selected{% endif %}>{{ v.registration_number }}</option>{% endfor %}</select></div>
+              <div class="col-4"><label class="form-label small">Status</label><select name="is_active" class="form-select form-select-sm"><option value="1" {% if r.is_active %}selected{% endif %}>Active</option><option value="0" {% if not r.is_active %}selected{% endif %}>Inactive</option></select></div>
+              <div class="col-12"><label class="form-label small">Description</label><textarea name="description" class="form-control form-control-sm" rows="2">{{ r.description or '' }}</textarea></div>
+            </div>
+            <div class="modal-footer"><button type="submit" class="btn btn-re-primary btn-sm">Save Route</button></div>
+          </form>
+        </div>
+      </div>
+      {% else %}
+      <div class="re-card p-5 text-center text-muted">No routes created yet. Use the form on the left to add your first route.</div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

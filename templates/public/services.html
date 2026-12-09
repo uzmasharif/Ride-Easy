@@ -1,0 +1,75 @@
+{% extends "public/layout.html" %}
+{% block title %}Our Services | {{ brand.identity }}{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-re-gray border-bottom">
+  <div class="container">
+    <span class="text-re-red fw-bold text-uppercase small">Our Services</span>
+    <h1 class="mt-2">Pick &amp; Drop Solutions Tailored for Students</h1>
+    <p class="lead text-muted mb-0">Dedicated vehicles, organized stops, and verified drivers across all educational institutions.</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/university-shuttle.svg') }}" class="w-100" alt="University Student Transport">
+          <div class="p-4">
+            <span class="badge bg-re-red mb-2">Higher Education</span>
+            <h4>University Students</h4>
+            <p class="text-muted small">
+              Scheduled coasters and express vans linking residential sectors directly with university campuses, timed for morning and afternoon departments.
+            </p>
+            <ul class="small text-muted ps-3 mb-4">
+              <li>Monthly &amp; Semester fee plans</li>
+              <li>Campus-gate drop-off &amp; pickup</li>
+              <li>Digital seat confirmation</li>
+            </ul>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-re-primary w-100">Register as University Student</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/college-van.svg') }}" class="w-100" alt="College Student Transport">
+          <div class="p-4">
+            <span class="badge bg-re-black mb-2">Intermediate &amp; Degree</span>
+            <h4>College Students</h4>
+            <p class="text-muted small">
+              Safe, comfortable daily vans and coasters designed for college schedules with clear pickup points and verified drivers.
+            </p>
+            <ul class="small text-muted ps-3 mb-4">
+              <li>Punctual morning pickups</li>
+              <li>Direct driver &amp; route info in portal</li>
+              <li>Transparent payment history</li>
+            </ul>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-re-primary w-100">Register as College Student</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="re-card re-card-hover overflow-hidden h-100">
+          <img src="{{ url_for('static', filename='images/school-bus.svg') }}" class="w-100" alt="School Student Transport">
+          <div class="p-4">
+            <span class="badge bg-re-red mb-2">Primary &amp; Secondary</span>
+            <h4>School Students</h4>
+            <p class="text-muted small">
+              Dependable neighborhood pick-and-drop service prioritizing child safety, clean vehicles, and immediate emergency support.
+            </p>
+            <ul class="small text-muted ps-3 mb-4">
+              <li>Strict capacity limits (no overcrowding)</li>
+              <li>Licensed, verified drivers</li>
+              <li>Direct emergency helpline: {{ brand.emergency }}</li>
+            </ul>
+            <a href="{{ url_for('auth.register') }}" class="btn btn-re-primary w-100">Register as School Student</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

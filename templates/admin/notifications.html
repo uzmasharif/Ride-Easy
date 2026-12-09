@@ -1,0 +1,69 @@
+{% extends "admin/layout.html" %}
+{% block title %}Notifications &amp; Announcements | Admin Portal{% endblock %}
+{% block page_title %}Notifications &amp; Announcements{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-bullhorn text-re-red me-2"></i>Send Student Notification</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Category</label>
+          <select name="category" class="form-select form-select-sm">
+            <option value="Announcement">General Announcement</option>
+            <option value="Fee">Monthly Fee Reminder</option>
+            <option value="Route">Route / Schedule Change</option>
+            <option value="Vehicle">Vehicle Assignment / Update</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Target Audience</label>
+          <select id="targetAudienceSelect" name="target_audience" class="form-select form-select-sm">
+            <option value="All">All Approved Students</option>
+            <option value="Selected">Selected Students Only</option>
+          </select>
+        </div>
+        <div id="selectedStudentsBox" class="mb-2 d-none border rounded p-2 bg-re-gray" style="max-height: 160px; overflow-y: auto;">
+          <div class="small fw-semibold mb-1">Choose Recipients:</div>
+          {% for stu in students %}
+          <div class="form-check small">
+            <input class="form-check-input" type="checkbox" name="student_ids" value="{{ stu.id }}" id="stuCheck{{ stu.id }}">
+            <label class="form-check-label" for="stuCheck{{ stu.id }}">{{ stu.registration_id }} &mdash; {{ stu.full_name }}</label>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Notification Title</label>
+          <input type="text" name="title" class="form-control form-control-sm" placeholder="e.g. Monthly Fee Reminder" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Message</label>
+          <textarea name="message" class="form-control form-control-sm" rows="4" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-re-primary btn-sm w-100">Broadcast Notification</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="re-card p-4">
+      <h5 class="mb-3">Recent Announcements</h5>
+      <div class="d-grid gap-3">
+        {% for a in announcements %}
+        <div class="border rounded-3 p-3">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <div><span class="badge bg-re-black me-1">{{ a.category }}</span><strong>{{ a.title }}</strong></div>
+            <small class="text-muted">{{ a.target_audience }} &bull; {{ a.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+          </div>
+          <p class="small text-muted mb-0">{{ a.message }}</p>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No announcements sent yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

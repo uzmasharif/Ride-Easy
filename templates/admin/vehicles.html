@@ -1,0 +1,142 @@
+{% extends "admin/layout.html" %}
+{% block title %}Vehicle Management | Admin Portal{% endblock %}
+{% block page_title %}Vehicle &amp; Fleet Management{% endblock %}
+
+{% block admin_content %}
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="re-card p-4">
+      <h5 class="mb-3"><i class="fa-solid fa-plus text-re-red me-2"></i>Add New Vehicle</h5>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Registration Number</label>
+          <input type="text" name="registration_number" class="form-control form-control-sm" placeholder="e.g. RE-101-COASTER" required>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Vehicle Type</label>
+            <select name="vehicle_type" class="form-select form-select-sm" required>
+              <option value="Bus">Bus</option>
+              <option value="Coaster">Coaster</option>
+              <option value="Van">Van</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Seat Capacity</label>
+            <input type="number" min="1" name="capacity" class="form-control form-control-sm" value="20" required>
+          </div>
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Assign Driver (from Drivers list)</label>
+          <select name="driver_id" class="form-select form-select-sm">
+            <option value="">Manual entry or unassigned</option>
+            {% for d in drivers %}
+              <option value="{{ d.id }}">{{ d.full_name }} ({{ d.contact_number }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-2">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Driver Name (if manual)</label>
+            <input type="text" name="driver_name" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Driver Contact</label>
+            <input type="text" name="driver_contact" class="form-control form-control-sm">
+          </div>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Vehicle Status</label>
+            <select name="vehicle_status" class="form-select form-select-sm">
+              <option value="Active">Active</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Maintenance Status</label>
+            <select name="maintenance_status" class="form-select form-select-sm">
+              <option value="Good">Good</option>
+              <option value="Scheduled">Scheduled</option>
+              <option value="In Service">In Service</option>
+              <option value="Needs Attention">Needs Attention</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-re-primary btn-sm w-100">Add Vehicle</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="re-card p-4">
+      <h5 class="mb-3">Fleet Inventory &amp; Seat Availability</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Vehicle</th>
+              <th>Driver</th>
+              <th>Seats (Avail / Cap)</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in vehicles %}
+            <tr>
+              <td>
+                <strong>{{ v.registration_number }}</strong>
+                <div class="small text-muted">{{ v.vehicle_type }}</div>
+              </td>
+              <td class="small">
+                <div>{{ v.effective_driver_name }}</div>
+                <span class="text-muted">{{ v.effective_driver_contact }}</span>
+              </td>
+              <td>
+                <span class="fw-bold {% if v.available_seats == 0 %}text-danger{% else %}text-success{% endif %}">{{ v.available_seats }}</span> / {{ v.capacity }}
+                <div class="small text-muted">{{ v.assigned_students_count }} assigned</div>
+              </td>
+              <td class="small">
+                <span class="badge badge-status-{{ v.vehicle_status|lower }}">{{ v.vehicle_status }}</span>
+                <div class="text-muted">{{ v.maintenance_status }}</div>
+              </td>
+              <td>
+                <div class="d-flex gap-1">
+                  <button class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#editVehicle{{ v.id }}">Edit</button>
+                  <form method="post" action="{{ url_for('admin.delete_vehicle', vehicle_id=v.id) }}" onsubmit="return confirm('Delete this vehicle?');">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+
+            <div class="modal fade" id="editVehicle{{ v.id }}" tabindex="-1">
+              <div class="modal-dialog">
+                <form method="post" action="{{ url_for('admin.edit_vehicle', vehicle_id=v.id) }}" class="modal-content">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <div class="modal-header"><h5 class="modal-title">Edit {{ v.registration_number }}</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+                  <div class="modal-body row g-2">
+                    <div class="col-6"><label class="form-label small">Type</label><select name="vehicle_type" class="form-select form-select-sm">{% for t in ['Bus','Coaster','Van'] %}<option value="{{ t }}" {% if v.vehicle_type == t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
+                    <div class="col-6"><label class="form-label small">Capacity</label><input type="number" min="{{ v.assigned_students_count }}" name="capacity" class="form-control form-control-sm" value="{{ v.capacity }}" required></div>
+                    <div class="col-12"><label class="form-label small">Driver</label><select name="driver_id" class="form-select form-select-sm"><option value="">None / Manual</option>{% for d in drivers %}<option value="{{ d.id }}" {% if v.driver_id == d.id %}selected{% endif %}>{{ d.full_name }}</option>{% endfor %}</select></div>
+                    <div class="col-6"><label class="form-label small">Vehicle Status</label><select name="vehicle_status" class="form-select form-select-sm">{% for st in ['Active','Maintenance','Inactive'] %}<option value="{{ st }}" {% if v.vehicle_status == st %}selected{% endif %}>{{ st }}</option>{% endfor %}</select></div>
+                    <div class="col-6"><label class="form-label small">Maintenance</label><select name="maintenance_status" class="form-select form-select-sm">{% for ms in ['Good','Scheduled','In Service','Needs Attention'] %}<option value="{{ ms }}" {% if v.maintenance_status == ms %}selected{% endif %}>{{ ms }}</option>{% endfor %}</select></div>
+                  </div>
+                  <div class="modal-footer"><button type="submit" class="btn btn-re-primary btn-sm">Update</button></div>
+                </form>
+              </div>
+            </div>
+            {% else %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No vehicles added yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

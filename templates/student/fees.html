@@ -1,0 +1,170 @@
+{% extends "student/layout.html" %}
+{% block title %}My Fees & Receipts | {{ brand.identity }}{% endblock %}
+{% block page_title %}My Fees &amp; Payment History{% endblock %}
+
+{% block student_content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Total Assigned Fee</div>
+      <div class="re-stat-value">PKR {{ "{:,.2f}".format(fee_summary.total) }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Verified Paid Amount</div>
+      <div class="re-stat-value text-success">PKR {{ "{:,.2f}".format(fee_summary.paid) }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="re-stat-card re-stat-accent">
+      <div class="re-stat-label">Remaining Balance</div>
+      <div class="re-stat-value text-re-red">PKR {{ "{:,.2f}".format(fee_summary.remaining) }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="re-stat-card">
+      <div class="re-stat-label">Payment Status</div>
+      <div class="re-stat-value fs-4">{{ fee_summary.status }}</div>
+      {% if fee_summary.latest_due_date %}
+        <div class="small text-muted mt-1">Due: {{ fee_summary.latest_due_date.isoformat() }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="re-card p-4 h-100">
+      <h5 class="mb-3"><i class="fa-solid fa-file-invoice text-re-red me-2"></i>My Assigned Fee Records</h5>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Period / Plan</th>
+              <th>Total Fee</th>
+              <th>Paid</th>
+              <th>Remaining</th>
+              <th>Due Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in fee_records %}
+            <tr>
+              <td>
+                <strong>{{ f.billing_period }}</strong>
+                <div class="small text-muted">{{ f.plan_type }}</div>
+              </td>
+              <td>PKR {{ "{:,.2f}".format(f.total_fee) }}</td>
+              <td class="text-success fw-semibold">PKR {{ "{:,.2f}".format(f.paid_amount) }}</td>
+              <td class="text-re-red fw-semibold">PKR {{ "{:,.2f}".format(f.remaining_amount) }}</td>
+              <td class="small">{{ f.due_date.isoformat() }}</td>
+              <td><span class="badge {% if f.status == 'Paid' %}badge-status-paid{% elif f.status == 'Partially Paid' %}badge-status-partially{% else %}badge-status-overdue{% endif %}">{{ f.status }}</span></td>
+            </tr>
+            {% else %}
+            <tr><td colspan="6" class="text-center text-muted py-4">No fee records assigned to your account yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="re-card p-4 h-100">
+      <h5 class="mb-2"><i class="fa-solid fa-building-columns text-re-red me-2"></i>Upload Bank Transfer Receipt</h5>
+      <p class="small text-muted">Uploaded receipts remain <strong>Pending</strong> until manually verified by Ride Easy administration.</p>
+      {% if has_payable %}
+        <form method="post" enctype="multipart/form-data" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="mb-2">
+            {{ form.fee_record_id.label(class="form-label small fw-semibold") }}
+            {{ form.fee_record_id(class="form-select form-select-sm") }}
+          </div>
+          <div class="row g-2 mb-2">
+            <div class="col-6">
+              {{ form.amount.label(class="form-label small fw-semibold") }}
+              {{ form.amount(class="form-control form-control-sm", placeholder="e.g. 7500") }}
+              {% for err in form.amount.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-6">
+              {{ form.transaction_reference.label(class="form-label small fw-semibold") }}
+              {{ form.transaction_reference(class="form-control form-control-sm", placeholder="IBFT / Ref #") }}
+              {% for err in form.transaction_reference.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mb-2">
+            {{ form.receipt_file.label(class="form-label small fw-semibold") }}
+            {{ form.receipt_file(class="form-control form-control-sm") }}
+            {% for err in form.receipt_file.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.remarks.label(class="form-label small fw-semibold") }}
+            {{ form.remarks(class="form-control form-control-sm", placeholder="Optional note") }}
+          </div>
+          {{ form.submit(class="btn btn-re-primary btn-sm w-100") }}
+        </form>
+      {% else %}
+        <div class="alert alert-success small mb-0">
+          <i class="fa-solid fa-circle-check me-1"></i> You currently have no outstanding fee balances requiring payment upload.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="re-card p-4">
+  <h5 class="mb-3"><i class="fa-solid fa-receipt text-re-red me-2"></i>My Payment History &amp; Verified Receipts</h5>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Method</th>
+          <th>Reference</th>
+          <th>Amount (PKR)</th>
+          <th>Verification</th>
+          <th>Receipt No</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in payments %}
+        <tr>
+          <td class="small">{{ p.payment_date.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ p.payment_method }}</td>
+          <td class="small">{{ p.transaction_reference or '-' }}</td>
+          <td class="fw-bold">PKR {{ "{:,.2f}".format(p.amount) }}</td>
+          <td>
+            <span class="badge {% if p.verification_status == 'Verified' %}badge-status-verified{% elif p.verification_status == 'Pending' %}badge-status-pending{% else %}badge-status-rejected{% endif %}">
+              {{ p.verification_status }}
+            </span>
+            {% if p.rejection_reason %}
+              <div class="small text-danger">{{ p.rejection_reason }}</div>
+            {% endif %}
+          </td>
+          <td>{{ p.receipt_number or '-' }}</td>
+          <td>
+            <div class="d-flex gap-2">
+              {% if p.verification_status == 'Verified' %}
+                <a href="{{ url_for('student.download_receipt', payment_id=p.id) }}" class="btn btn-sm btn-re-primary">
+                  <i class="fa-solid fa-download me-1"></i> PDF Receipt
+                </a>
+              {% endif %}
+              {% if p.receipt_file %}
+                <a href="{{ url_for('student.view_uploaded_receipt', payment_id=p.id) }}" target="_blank" class="btn btn-sm btn-outline-dark">
+                  Slip
+                </a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No payments recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
